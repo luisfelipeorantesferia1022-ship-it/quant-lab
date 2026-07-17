@@ -1,0 +1,30 @@
+[project]
+name = "quantsys"
+version = "0.1.0"
+description = "Institutional-grade quantitative trading research engine (AFML-based)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "statsmodels>=0.14",   # ADF test, Johansen (Module 4)
+    "arch>=6.0",           # GARCH(1,1) point-in-time vol
+    "scikit-learn>=1.4",   # meta-labeling RF, calibration (Module 3)
+    "xgboost>=2.0",        # primary model (Module 2b)
+    "scipy>=1.11",
+]
+
+[project.optional-dependencies]
+portfolio = ["cvxpy>=1.4"]            # convex risk parity (Module 3)
+deep = ["torch>=2.2"]                 # LSTM primary model (Module 2b)
+data = ["databento>=0.30", "polygon-api-client>=1.13"]
+dev = ["pytest>=8.0", "ruff>=0.4"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
