@@ -1,17 +1,38 @@
-"""Module 4 — Statistical arbitrage subsystem (NEXT UP).
+"""Module 4 — Statistical arbitrage: cointegration, OU spreads, Kalman hedging.
 
-Planned components:
+Implemented:
 
-    johansen.py       Johansen cointegration test (statsmodels
-                      coint_johansen) with trace/max-eig statistics —
-                      finds the cointegrating VECTOR, not a correlation.
+    johansen.py      Johansen VECM rank test + pairwise cointegration
+                     scanner (trace statistic, hedge vectors, and the
+                     OU half-life of each candidate spread).
+    ou_process.py    Exact-discretization closed-form MLE for
+                     (theta, mu, sigma); half-life and stationary-std
+                     z-scores; exact OU simulator for tests.
+    kalman_beta.py   Recursive Kalman filter for [beta, alpha] with
+                     random-walk transition; innovation z-score as the
+                     windowless spread signal.
 
-    ou_process.py     Fit dX = θ(μ - X)dt + σ dW to the spread by OLS on
-                      the discretized AR(1) form; half-life = ln(2)/θ
-                      sets entry/exit z-score lookbacks dynamically.
-
-    kalman_beta.py    Kalman filter with state = [β_t, α_t], random-walk
-                      transition, observation y_t = β_t x_t + α_t + ε.
-                      Recursive per-tick hedge-ratio updates without
-                      refitting a rolling OLS (which lags and chatters).
+Flow: scan (admission) -> Kalman (live hedge + innovation z)
+      -> OU half-life (entry/exit timescales) -> Modules 2/3 label and
+      size spread trades exactly like any other instrument -> Module 5
+      validates with the same purged combinatorial machinery.
 """
+
+from quantsys.statarb.johansen import (
+    johansen_test,
+    scan_cointegrated_pairs,
+    JohansenResult,
+)
+from quantsys.statarb.ou_process import fit_ou_mle, ou_zscore, simulate_ou, OUParams
+from quantsys.statarb.kalman_beta import KalmanHedgeRatio
+
+__all__ = [
+    "johansen_test",
+    "scan_cointegrated_pairs",
+    "JohansenResult",
+    "fit_ou_mle",
+    "ou_zscore",
+    "simulate_ou",
+    "OUParams",
+    "KalmanHedgeRatio",
+]

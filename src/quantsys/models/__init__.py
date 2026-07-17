@@ -1,23 +1,27 @@
-"""Module 2b — Primary predictive models (NEXT UP).
+"""Module 2b — Primary directional model + meta-labeling engine.
 
-Planned components:
+Implemented in `alpha_engine.py`:
 
-    primary_xgb.py    XGBoost classifier on tabular features
-                      (FFD price series, microstructural features,
-                      vol-regime features). Trained on triple-barrier
-                      labels with sample weights from label uniqueness
-                      (AFML Ch. 4) — overlapping labels are NOT IID and
-                      must be down-weighted.
+    PrimaryDirectionalModel   XGBoost (sklearn-GBM fallback) side predictor.
+    MetaConvictionModel       Calibrated RandomForest P(signal correct).
+    AlphaEngine               Orchestrator: inner purged K-fold for honest
+                              meta-labels, Kelly-sized positions out.
 
-    primary_lstm.py   Sequence model over per-event windows of
-                      microstructural features (order-flow imbalance,
-                      Kyle's lambda, VPIN). Same label/weight contract.
-
-    feature_importance.py
-                      MDI/MDA/SFI importance under purged CV — feature
-                      selection with the same leakage discipline as
-                      backtesting.
-
-Contract: every model exposes fit(X, y, sample_weight) / predict_proba(X)
-so Module 3's meta-labeler can wrap any primary model uniformly.
+Still planned:
+    primary_lstm.py           sequence model over microstructural windows.
+    feature_importance.py     MDI/MDA/SFI under purged CV.
 """
+
+from quantsys.models.alpha_engine import (
+    AlphaEngine,
+    PrimaryDirectionalModel,
+    MetaConvictionModel,
+    default_primary_model,
+)
+
+__all__ = [
+    "AlphaEngine",
+    "PrimaryDirectionalModel",
+    "MetaConvictionModel",
+    "default_primary_model",
+]

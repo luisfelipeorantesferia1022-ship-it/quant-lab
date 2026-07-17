@@ -1,22 +1,19 @@
-"""Module 3 — Meta-labeling, Kelly sizing, portfolio risk allocation (NEXT UP).
+"""Module 3 — Conviction-based position sizing.
 
-Planned components:
+Implemented in `kelly.py`:
 
-    meta_model.py     RandomForest trained on {0,1} meta-labels from
-                      labeling.get_bins(side=primary_side). Its calibrated
-                      P(correct) is the system's conviction score.
-                      Calibration (isotonic/Platt under purged CV) is
-                      mandatory before Kelly — raw RF probabilities are
-                      poorly calibrated and Kelly is unforgiving of that.
+    kelly_bet_size          fractional Kelly with conviction veto and cap.
+    estimate_payoff_ratio   fold-level avg-win/avg-loss for the Kelly b.
 
-    kelly.py          Fractional Kelly from (p, payoff ratio b):
-                      f* = p - (1-p)/b, scaled by a Kelly fraction
-                      (0.25-0.5x; full Kelly assumes exact p and infinite
-                      horizon — neither holds) and capped by capacity/
-                      liquidity constraints.
+(The meta-model itself lives in models.alpha_engine.MetaConvictionModel —
+it is trained jointly with the primary and belongs to the engine.)
 
-    risk_parity.py    Convex risk-parity weights via cvxpy (equal risk
-                      contributions on a Ledoit-Wolf shrunk covariance);
-                      Black-Litterman as the alternative when the meta-
-                      model's conviction is expressed as views.
+Still planned:
+    risk_parity.py          convex equal-risk-contribution weights (cvxpy)
+                            on a Ledoit-Wolf shrunk covariance;
+                            Black-Litterman with meta-model views.
 """
+
+from quantsys.sizing.kelly import kelly_bet_size, estimate_payoff_ratio
+
+__all__ = ["kelly_bet_size", "estimate_payoff_ratio"]
