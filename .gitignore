@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+# raw market data is re-creatable with fetch_data.py and too large for git
+data/raw/
+data/processed/
+# NOT ignored on purpose: research_log/ (the trial ledger is the audit trail)

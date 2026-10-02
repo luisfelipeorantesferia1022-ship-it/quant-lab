@@ -7,6 +7,13 @@ from quantsys.labeling.triple_barrier import (
     get_events,
     get_bins,
 )
+from quantsys.labeling.uniqueness import (
+    num_concurrent_events,
+    average_uniqueness,
+    effective_sample_size,
+    time_decay_weights,
+    sample_weights,
+)
 
 __all__ = [
     "ewma_volatility",
@@ -15,4 +22,9 @@ __all__ = [
     "add_vertical_barrier",
     "get_events",
     "get_bins",
+    "num_concurrent_events",
+    "average_uniqueness",
+    "effective_sample_size",
+    "time_decay_weights",
+    "sample_weights",
 ]
