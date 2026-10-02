@@ -18,6 +18,7 @@ portfolio = ["cvxpy>=1.4"]            # convex risk parity (Module 3)
 deep = ["torch>=2.2"]                 # LSTM primary model (Module 2b)
 data = ["databento>=0.30", "polygon-api-client>=1.13"]
 dev = ["pytest>=8.0", "ruff>=0.4"]
+fetch = ["yfinance>=0.2.40", "lxml>=5.0", "requests>=2.31"]   # fetch_data.py, screener, bridges
 
 [build-system]
 requires = ["setuptools>=68"]

@@ -12,6 +12,12 @@ Still planned:
     feature_importance.py     MDI/MDA/SFI under purged CV.
 """
 
+from quantsys.models.weighted_engine import (
+    WeightedAlphaEngine,
+    WeightedPrimaryModel,
+    WeightedMetaModel,
+)
+from quantsys.models.meta_engine import RuleMetaEngine
 from quantsys.models.alpha_engine import (
     AlphaEngine,
     PrimaryDirectionalModel,
@@ -24,4 +30,8 @@ __all__ = [
     "PrimaryDirectionalModel",
     "MetaConvictionModel",
     "default_primary_model",
+    "WeightedAlphaEngine",
+    "WeightedPrimaryModel",
+    "WeightedMetaModel",
+    "RuleMetaEngine",
 ]
