@@ -263,6 +263,11 @@ WIKI_FIXTURE = """
 
 
 def test_H_point_in_time_membership():
+    try:
+        import lxml  # noqa: F401  (pandas.read_html needs it)
+    except ImportError:
+        print("   SKIPPED: py -m pip install lxml")
+        return
     from quantsys.research.universe import members_on, parse_wikipedia, reconstruct_membership
     current, changes = parse_wikipedia(WIKI_FIXTURE)
     assert "BRK-B" in set(current["ticker"])                 # Yahoo form
@@ -273,11 +278,23 @@ def test_H_point_in_time_membership():
     assert members_on(m, "2021-01-01") == {"AAA", "BRK-B", "CCC"}
 
 
+def test_I_membership_from_snapshots():
+    from quantsys.research.universe import members_on, membership_from_snapshots
+    snaps = pd.DataFrame({"date": ["2010-01-04", "2012-03-01", "2015-06-01", "2018-01-02"],
+                          "tickers": ["AAA,BBB,FB", "AAA,BBB,FB,BRK.B", "AAA,FB,BRK.B", "AAA,META,BRK.B,BBB"]})
+    m = membership_from_snapshots(snaps)
+    assert members_on(m, "2011-01-01") == {"AAA", "BBB", "FB"}
+    assert members_on(m, "2013-01-01") == {"AAA", "BBB", "FB", "BRK-B"}
+    assert members_on(m, "2016-01-01") == {"AAA", "FB", "BRK-B"}            # BBB out
+    assert members_on(m, "2020-01-01") == {"AAA", "META", "BRK-B", "BBB"}   # BBB back, rename
+    assert len(m[m.ticker == "BBB"]) == 2                                    # two intervals
+
+
 if __name__ == "__main__":
     for fn in (test_A_planted_edge_passes, test_B_no_edge_fails,
                test_C_edge_too_small_to_pay_fails_on_costs, test_D_drift_is_not_alpha,
                test_E_ledger_rules, test_F_holdout_lock_and_costs, test_G_null_calibration,
-               test_H_point_in_time_membership):
+               test_H_point_in_time_membership, test_I_membership_from_snapshots):
         print(f"\n### {fn.__name__}")
         fn()
         print(f"### {fn.__name__}: ok")

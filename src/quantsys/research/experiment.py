@@ -322,9 +322,14 @@ class Experiment:
         keep = {k: v for k, v in res.items() if k not in ("checks", "path_sr_net")}
         keep = {k: (None if isinstance(v, float) and not np.isfinite(v) else v)
                 for k, v in keep.items()}
+        import platform
+        import sklearn
         rec = {"hypothesis": self.hypothesis, "variant": self.variant,
                "params": self.params, "phase": self.phase,
-               "exploratory": self.exploratory, "data_fp": self.fp, **keep}
+               "exploratory": self.exploratory, "data_fp": self.fp,
+               "env": {"python": platform.python_version(), "pandas": pd.__version__,
+                       "numpy": np.__version__, "sklearn": sklearn.__version__},
+               **keep}
         self.ledger.append(rec)
 
 

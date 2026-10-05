@@ -1,5 +1,13 @@
 """
-Point-in-time S&P 500 membership, reconstructed from Wikipedia.
+Point-in-time S&P 500 membership.
+
+PRIMARY SOURCE (since 2026-10-05): github.com/fja05680/sp500, a dated list of
+constituents from 1996, via `membership_from_snapshots`. Wikipedia's live
+article stopped carrying its change-log table in 2026, so the walk-back below
+is kept only for pages (or old revisions) that still have it. Wikipedia's
+current table is still used for GICS sectors.
+
+The original design, kept for reference: membership reconstructed from Wikipedia.
 
 The screener used TODAY's constituent list. In a backtest that is survivorship
 bias: every name in it survived to 2026, so a 2010 test only ever buys future
@@ -34,11 +42,13 @@ def yahoo_symbol(t: str) -> str:
     return str(t).strip().replace(".", "-")
 
 
-def parse_wikipedia(html: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+def parse_wikipedia(html: str) -> tuple[pd.DataFrame, pd.DataFrame | None]:
     """(current, changes) from the 'List of S&P 500 companies' page HTML.
 
     current: ticker, security, sector
-    changes: date, added, removed   (tickers in Yahoo form, '' when absent)
+    changes: date, added, removed   (tickers in Yahoo form, '' when absent),
+             or None when the page no longer carries the change log (it was
+             removed from the live article in 2026; see membership_from_snapshots)
     """
     tables = pd.read_html(io.StringIO(html))
     cur = tables[0]
@@ -56,7 +66,7 @@ def parse_wikipedia(html: str) -> tuple[pd.DataFrame, pd.DataFrame]:
             ch.columns = cols
             break
     if ch is None:
-        raise ValueError("Change log table not found on the page.")
+        return current, None
 
     def col(*words):
         for c in ch.columns:
@@ -97,6 +107,38 @@ def reconstruct_membership(current: list[str], changes: pd.DataFrame,
             iv["start"] = pd.Timestamp(since)
     out = pd.DataFrame(intervals)
     out = out[out["end"].isna() | (out["end"] > out["start"])]
+    return out.sort_values(["ticker", "start"]).reset_index(drop=True)
+
+
+def membership_from_snapshots(snapshots: pd.DataFrame) -> pd.DataFrame:
+    """Intervals from a dated list of constituents (one row per change date).
+
+    `snapshots` has columns date, tickers (comma-separated), as published by
+    github.com/fja05680/sp500 ("S&P 500 Historical Components & Changes
+    (Updated).csv"). Tickers there are POINT-IN-TIME symbols: FB before the
+    rename, META after. A ticker present in snapshot i and absent from i+1
+    leaves the index on snapshot i+1's date. Names in the last snapshot stay
+    open (end NaT).
+
+    The source's own notes: lists come from Andreas Clenow's dataset (built on
+    Norgate) up to 2019 and from tracked Wikipedia changes since.
+    """
+    snaps = snapshots.copy()
+    snaps["date"] = pd.to_datetime(snaps["date"])
+    snaps = snaps.sort_values("date").reset_index(drop=True)
+    sets = [set(yahoo_symbol(t) for t in str(s).split(",") if t.strip()) for s in snaps["tickers"]]
+    rows: list[dict] = []
+    open_since: dict[str, pd.Timestamp] = {}
+    for d, cur in zip(snaps["date"], sets):
+        for t in list(open_since):
+            if t not in cur:
+                rows.append({"ticker": t, "start": open_since.pop(t), "end": d})
+        for t in cur:
+            if t not in open_since:
+                open_since[t] = d
+    for t, s in open_since.items():
+        rows.append({"ticker": t, "start": s, "end": pd.NaT})
+    out = pd.DataFrame(rows, columns=["ticker", "start", "end"])
     return out.sort_values(["ticker", "start"]).reset_index(drop=True)
 
 

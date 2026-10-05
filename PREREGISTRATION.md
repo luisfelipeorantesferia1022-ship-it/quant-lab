@@ -22,7 +22,7 @@ the program closes and no bot is built. Both outcomes are acceptable.
 | | |
 |---|---|
 | Source | Yahoo daily OHLCV via yfinance, split and dividend adjusted |
-| Universe | S&P 500 members **as of each date**, rebuilt from Wikipedia's change log; 25 liquid ETFs for H3 |
+| Universe | S&P 500 members **as of each date**, from the dated constituent lists at github.com/fja05680/sp500 (see amendment A1); 25 liquid ETFs for H3 |
 | Research window | events starting 2006-01-01 to 2024-12-31 |
 | **Holdout (locked)** | events starting 2025-01-01 to 2026-09-30. Unreadable in research phase. |
 | Execution | signal at the close of day d, position opened at the close of day d+1 (one-day lag, so no signal uses the price it trades at) |
@@ -90,8 +90,37 @@ H4.a all names. H4.b only names in the cheapest third by estimated spread.
   lost is printed with every run. If it is large, the fix is paid data (for
   example Norgate or Sharadar), which is a reason to spend money, not to ignore it.
 * Corwin-Schultz is an estimate and biased low; market impact is not modelled.
-* Wikipedia's change log can miss changes, and renames can look like turnover.
+* The membership source uses point-in-time symbols, so a rename (FB to META) shows as one
+  name leaving and another joining. Yahoo serves history only under the new symbol, so the
+  old symbol's years are a coverage hole, counted like a delisting.
 
 ## Amendments
 
-None yet.
+**A1, 2026-10-05: membership source.** Wikipedia's live article no longer carries
+its change-log table, so membership cannot be rebuilt from it. Membership now
+comes from github.com/fja05680/sp500 ("S&P 500 Historical Components & Changes
+(Updated).csv", dated lists from 1996, built on Andreas Clenow's Norgate-based
+list to 2019 and tracked index changes since). Wikipedia is still used for
+current GICS sectors. Made before any stock price was downloaded; no hypothesis,
+parameter or threshold changed, so it is not a trial.
+
+**A2, 2026-10-05: H2 operational detail.** Written while building the H2 script
+on synthetic data, before any stock price was on disk. Two things the
+registration left open are fixed here, and every H2 variant uses them:
+
+* *Sector for names that left the index.* Wikipedia only labels current
+  members. Dropping unlabeled names would make the pair universe survivors-only,
+  so each is assigned the sector whose equal-weight index its formation-window
+  returns correlate with most (formation data only).
+* *The Kalman spread.* A filter on log-price levels with an intercept absorbs
+  every deviation into its level within days (on synthetic data it produced 3
+  trades in 19 years). The hedge ratio is therefore filtered on daily log
+  returns (registered delta, observation noise = formation residual variance,
+  started at the formation OLS beta). The spread is the cumulative return of
+  the hedged position; its mean and stationary sd are the trailing 251-session
+  mean and sd, through the previous day. Entry, exits and holding cap are as
+  registered.
+
+Check of the machinery: on a synthetic panel with five planted cointegrated
+pairs, trades in the planted pairs averaged +1.8% with an 87% hit rate, while
+the remaining (spurious) pairs averaged -0.2%.
