@@ -1,38 +1,426 @@
 {
-  "_comment": "Written 2026-10-02 BEFORE any US stock data was downloaded. The ledger refuses to score a variant whose params differ from these. Changing anything here is an amendment: add a NEW variant id, record the date and reason in PREREGISTRATION.md, and it counts as another trial.",
-  "registered_at": "2026-10-02",
-  "trial_budget": 11,
-  "hypotheses": {
-    "H1": {
-      "title": "Oversold bounce (the Tier 1 screener's idea), S&P 500 point-in-time",
-      "variants": {
-        "H1.a": {"params": {"mode": "rule", "universe": "sp500_pit", "min_price": 5, "min_dollar_vol_20d": 20000000, "rsi_window": 14, "rsi_long": 35, "rsi_short": 65, "regime": "SPY_vs_MA20", "vol_filter": null, "entry_lag_days": 1, "pt_sl": [1.0, 1.0], "vol_span": 50, "vol_horizon_days": 5, "max_hold_days": 14}},
-        "H1.b": {"params": {"mode": "meta", "universe": "sp500_pit", "min_price": 5, "min_dollar_vol_20d": 20000000, "rsi_window": 14, "rsi_long": 35, "rsi_short": 65, "regime": "SPY_vs_MA20", "vol_filter": null, "entry_lag_days": 1, "pt_sl": [1.0, 1.0], "vol_span": 50, "vol_horizon_days": 5, "max_hold_days": 14, "prob_floor": 0.55}},
-        "H1.c": {"params": {"mode": "rule", "universe": "sp500_pit", "min_price": 5, "min_dollar_vol_20d": 20000000, "rsi_window": 14, "rsi_long": 35, "rsi_short": 65, "regime": "SPY_vs_MA20", "vol_filter": "top_quintile_realized_vol_20d", "entry_lag_days": 1, "pt_sl": [1.0, 1.0], "vol_span": 50, "vol_horizon_days": 5, "max_hold_days": 14}}
-      }
+ "_comment": "Written 2026-10-02 BEFORE any US stock data was downloaded. The ledger refuses to score a variant whose params differ from these. Changing anything here is an amendment: add a NEW variant id, record the date and reason in PREREGISTRATION.md, and it counts as another trial.",
+ "registered_at": "2026-10-02",
+ "trial_budget": 11,
+ "hypotheses": {
+  "H1": {
+   "title": "Oversold bounce (the Tier 1 screener's idea), S&P 500 point-in-time",
+   "variants": {
+    "H1.a": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": null,
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14
+     }
     },
-    "H2": {
-      "title": "Cointegrated pairs within sector (Johansen admission, Kalman hedge, OU timescale)",
-      "variants": {
-        "H2.a": {"params": {"mode": "rule", "universe": "sp500_pit", "liquidity_top_n": 200, "same_sector": true, "formation_days": 252, "formation_months": [1, 7], "johansen_sig": "95%", "half_life_range": [3, 30], "max_pairs": 20, "entry_z": 2.0, "kalman_delta": 0.0001, "max_hold_halflives": 3, "max_hold_cap_days": 60, "entry_lag_days": 1}},
-        "H2.b": {"params": {"mode": "meta", "universe": "sp500_pit", "liquidity_top_n": 200, "same_sector": true, "formation_days": 252, "formation_months": [1, 7], "johansen_sig": "95%", "half_life_range": [3, 30], "max_pairs": 20, "entry_z": 2.0, "kalman_delta": 0.0001, "max_hold_halflives": 3, "max_hold_cap_days": 60, "entry_lag_days": 1, "prob_floor": 0.55}},
-        "H2.c": {"params": {"mode": "rule", "universe": "sp500_pit", "liquidity_top_n": 200, "same_sector": true, "formation_days": 252, "formation_months": [1, 7], "johansen_sig": "95%", "half_life_range": [3, 30], "max_pairs": 20, "entry_z": 2.5, "kalman_delta": 0.0001, "max_hold_halflives": 3, "max_hold_cap_days": 60, "entry_lag_days": 1}}
-      }
+    "H1.b": {
+     "params": {
+      "mode": "meta",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": null,
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14,
+      "prob_floor": 0.55
+     }
     },
-    "H3": {
-      "title": "ETF direction with the full ML engine (primary XGBoost + meta-model + Kelly)",
-      "variants": {
-        "H3.a": {"params": {"mode": "engine", "universe": "etf25", "cusum_mult": 1.0, "vol_span": 50, "vol_horizon_days": 5, "pt_sl": [1.0, 1.0], "max_hold_days": 14, "ffd_d": 0.35, "ffd_threshold": 0.001, "features": ["ffd", "vol", "mom5", "mom20", "mom60", "dev20", "rel_mom20"], "prob_floor": 0.55, "entry_lag_days": 1}},
-        "H3.b": {"params": {"mode": "engine", "universe": "etf25", "cusum_mult": 0.5, "vol_span": 50, "vol_horizon_days": 5, "pt_sl": [1.0, 1.0], "max_hold_days": 14, "ffd_d": 0.35, "ffd_threshold": 0.001, "features": ["ffd", "vol", "mom5", "mom20", "mom60", "dev20", "rel_mom20"], "prob_floor": 0.55, "entry_lag_days": 1}},
-        "H3.c": {"params": {"mode": "engine", "universe": "etf25", "cusum_mult": 1.0, "vol_span": 50, "vol_horizon_days": 5, "pt_sl": [1.0, 1.0], "max_hold_days": 28, "ffd_d": 0.35, "ffd_threshold": 0.001, "features": ["ffd", "vol", "mom5", "mom20", "mom60", "dev20", "rel_mom20"], "prob_floor": 0.55, "entry_lag_days": 1}}
-      }
-    },
-    "H4": {
-      "title": "Short-term (weekly) reversal, S&P 500 point-in-time, long losers / short winners",
-      "variants": {
-        "H4.a": {"params": {"mode": "rule", "universe": "sp500_pit", "min_price": 5, "min_dollar_vol_20d": 20000000, "rebalance": "weekly_last_session", "lookback_sessions": 5, "hold_sessions": 5, "quantile": 0.1, "spread_filter": null, "entry_lag_days": 1}},
-        "H4.b": {"params": {"mode": "rule", "universe": "sp500_pit", "min_price": 5, "min_dollar_vol_20d": 20000000, "rebalance": "weekly_last_session", "lookback_sessions": 5, "hold_sessions": 5, "quantile": 0.1, "spread_filter": "lowest_tercile_half_spread", "entry_lag_days": 1}}
-      }
+    "H1.c": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": "top_quintile_realized_vol_20d",
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14
+     }
     }
+   }
+  },
+  "H2": {
+   "title": "Cointegrated pairs within sector (Johansen admission, Kalman hedge, OU timescale)",
+   "variants": {
+    "H2.a": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.0,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1
+     }
+    },
+    "H2.b": {
+     "params": {
+      "mode": "meta",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.0,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1,
+      "prob_floor": 0.55
+     }
+    },
+    "H2.c": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.5,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1
+     }
+    }
+   }
+  },
+  "H3": {
+   "title": "ETF direction with the full ML engine (primary XGBoost + meta-model + Kelly)",
+   "variants": {
+    "H3.a": {
+     "params": {
+      "mode": "engine",
+      "universe": "etf25",
+      "cusum_mult": 1.0,
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "max_hold_days": 14,
+      "ffd_d": 0.35,
+      "ffd_threshold": 0.001,
+      "features": [
+       "ffd",
+       "vol",
+       "mom5",
+       "mom20",
+       "mom60",
+       "dev20",
+       "rel_mom20"
+      ],
+      "prob_floor": 0.55,
+      "entry_lag_days": 1
+     }
+    },
+    "H3.b": {
+     "params": {
+      "mode": "engine",
+      "universe": "etf25",
+      "cusum_mult": 0.5,
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "max_hold_days": 14,
+      "ffd_d": 0.35,
+      "ffd_threshold": 0.001,
+      "features": [
+       "ffd",
+       "vol",
+       "mom5",
+       "mom20",
+       "mom60",
+       "dev20",
+       "rel_mom20"
+      ],
+      "prob_floor": 0.55,
+      "entry_lag_days": 1
+     }
+    },
+    "H3.c": {
+     "params": {
+      "mode": "engine",
+      "universe": "etf25",
+      "cusum_mult": 1.0,
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "max_hold_days": 28,
+      "ffd_d": 0.35,
+      "ffd_threshold": 0.001,
+      "features": [
+       "ffd",
+       "vol",
+       "mom5",
+       "mom20",
+       "mom60",
+       "dev20",
+       "rel_mom20"
+      ],
+      "prob_floor": 0.55,
+      "entry_lag_days": 1
+     }
+    }
+   }
+  },
+  "H4": {
+   "title": "Short-term (weekly) reversal, S&P 500 point-in-time, long losers / short winners",
+   "variants": {
+    "H4.a": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rebalance": "weekly_last_session",
+      "lookback_sessions": 5,
+      "hold_sessions": 5,
+      "quantile": 0.1,
+      "spread_filter": null,
+      "entry_lag_days": 1
+     }
+    },
+    "H4.b": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rebalance": "weekly_last_session",
+      "lookback_sessions": 5,
+      "hold_sessions": 5,
+      "quantile": 0.1,
+      "spread_filter": "lowest_tercile_half_spread",
+      "entry_lag_days": 1
+     }
+    }
+   }
+  },
+  "H5": {
+   "title": "Momentum 12-1, S&P 500 point-in-time, monthly",
+   "variants": {
+    "H5.a": {
+     "params": {
+      "universe": "sp500_pit_sharadar",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "min_history_sessions": 273,
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "delisting_policies": [
+       "last_price",
+       "shumway_minus30"
+      ],
+      "mode": "rule",
+      "score": "mom_12_1",
+      "lookback": 252,
+      "skip": 21,
+      "quantile": 0.1,
+      "legs": "long"
+     }
+    },
+    "H5.b": {
+     "params": {
+      "universe": "sp500_pit_sharadar",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "min_history_sessions": 273,
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "delisting_policies": [
+       "last_price",
+       "shumway_minus30"
+      ],
+      "mode": "rule",
+      "score": "mom_12_1",
+      "lookback": 252,
+      "skip": 21,
+      "quantile": 0.1,
+      "legs": "long_short"
+     }
+    }
+   }
+  },
+  "H6": {
+   "title": "Low volatility, beta-hedged, monthly",
+   "variants": {
+    "H6.a": {
+     "params": {
+      "universe": "sp500_pit_sharadar",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "min_history_sessions": 273,
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "delisting_policies": [
+       "last_price",
+       "shumway_minus30"
+      ],
+      "mode": "rule",
+      "score": "vol_252",
+      "beta_window": 252,
+      "quantile": 0.1,
+      "legs": "long",
+      "hedge": "beta"
+     }
+    }
+   }
+  },
+  "H8": {
+   "title": "Quality: gross profitability (Novy-Marx), monthly",
+   "variants": {
+    "H8.a": {
+     "params": {
+      "universe": "sp500_pit_sharadar",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "min_history_sessions": 273,
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "delisting_policies": [
+       "last_price",
+       "shumway_minus30"
+      ],
+      "mode": "rule",
+      "score": "gp_to_assets",
+      "sf1_dimension": "ART",
+      "filing_lag_days": 1,
+      "exclude_sectors": [
+       "Financial Services"
+      ],
+      "quantile": 0.1,
+      "legs": "long"
+     }
+    }
+   }
+  },
+  "H7": {
+   "title": "ETF trend vs buy-and-hold, monthly",
+   "variants": {
+    "H7.a": {
+     "params": {
+      "universe": "etf25",
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "vol_window": 63,
+      "vol_target": 0.1,
+      "size_cap": 3.0,
+      "scoring": "difference_vs_buy_and_hold",
+      "signal": "ret_12m_positive"
+     }
+    },
+    "H7.b": {
+     "params": {
+      "universe": "etf25",
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "vol_window": 63,
+      "vol_target": 0.1,
+      "size_cap": 3.0,
+      "scoring": "difference_vs_buy_and_hold",
+      "signal": "close_above_10m_sma"
+     }
+    }
+   }
+  },
+  "H9": {
+   "title": "Sector ETF rotation, 12-1 momentum, monthly",
+   "variants": {
+    "H9.a": {
+     "params": {
+      "universe": "sector_spdrs",
+      "rebalance": "month_end",
+      "entry_lag_days": 1,
+      "cost": "turnover",
+      "score": "mom_12_1",
+      "lookback": 252,
+      "skip": 21,
+      "top_n": 3,
+      "legs": "long"
+     }
+    }
+   }
   }
+ },
+ "batch2_registered_at": "2026-10-06",
+ "batch2_trial_budget": 7
 }
