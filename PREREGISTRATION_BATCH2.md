@@ -117,4 +117,23 @@ not testing.
 
 ## Amendments
 
-None yet.
+**B1, 2026-10-06: DSR measured on the portfolio, not per position.** Found
+while validating the batch 2 scripts on synthetic data, before any Sharadar
+data was downloaded and before any batch 2 test ran on real data. With a
+strongly planted momentum effect (+0.81% a month after costs, clustered
+t = 4.7) the event-level DSR read only 0.965: it judges each position's noise
+as if it never diversified, while the effective sample size counts the
+overlapping positions of a month as one. For portfolio strategies that makes
+DSR far stricter than intended. The DSR check is therefore computed on the
+portfolio's net return per holding period (positions' net P&L summed and
+divided by book size; for H7, the number of live ETF sleeves), with T = the
+number of months, and a hurdle SR0 = sqrt(1/T) x [(1-g)Z(1-1/N) + g Z(1-1/(Ne))]
+where N counts every research trial on the ledger, batch 1 included. On the
+synthetic checks: strong planted effect DSR 1.000 (PASS), a planted effect
+at t = 1.8 DSR 0.915 (FAIL), no effect DSR 0.352 (FAIL). Every other gate
+condition is unchanged.
+
+What this implies, stated before any result: with about 31 trials and 227
+months, SR0 is about 0.14 a month (0.48 a year), so passing needs a hedged
+portfolio Sharpe of roughly 0.85 a year or more over 2006 to 2024. That bar is
+high, and it is high because batch 1 already spent 24 trials.

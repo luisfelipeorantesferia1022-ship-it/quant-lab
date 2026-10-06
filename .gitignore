@@ -5,4 +5,6 @@ __pycache__/
 # raw market data is re-creatable with fetch_data.py and too large for git
 data/raw/
 data/processed/
+# Sharadar is licensed for personal use only: never commit or publish it
+data/sharadar/
 # NOT ignored on purpose: research_log/ (the trial ledger is the audit trail)
