@@ -191,7 +191,7 @@ def realized_vol(close, window: int = 20):
 
 def assemble(parts: list[pd.DataFrame], panel_close: pd.DataFrame,
              basket_mask: pd.DataFrame | None, ohlcv: dict[str, pd.DataFrame],
-             feature_cols: list[str] | None = None) -> Events:
+             feature_cols: list[str] | None = None, asset: str = "stock") -> Events:
     """parts: frames indexed by t0 with columns ret, t1, side, ticker [+ features]."""
     df = pd.concat([p for p in parts if len(p)], axis=0)
     if df.empty:
@@ -202,7 +202,7 @@ def assemble(parts: list[pd.DataFrame], panel_close: pd.DataFrame,
     bench = basket_returns(panel_close, t0, t1, basket_mask)
     cost = np.full(len(df), np.nan)
     for tk, rows in df.groupby("ticker").indices.items():
-        c = round_trip_cost(ohlcv[tk], t0[rows], hedged=True)
+        c = round_trip_cost(ohlcv[tk], t0[rows], hedged=True, asset=asset)
         cost[rows] = c.to_numpy()
     X = df[feature_cols] if feature_cols else None
     return Events(ret=df["ret"], t1=df["t1"], bench=pd.Series(bench, index=df.index),

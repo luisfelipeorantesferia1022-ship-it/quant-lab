@@ -34,8 +34,11 @@ Per event: `net = position x (stock return - basket return) - |position| x round
 * **Basket** is the equal-weight return of the same universe over the same
   window. H2 pairs are already market-neutral and use a basket of 0 with no
   hedge leg charged.
-* **Cost** is per ticker and per day: 2 x (Corwin-Schultz half-spread + 0.5 bp
-  regulatory + 2 bp slippage), plus 2 x 1 bp for the hedge leg. Commission 0.
+* **Cost** (as amended by A4): 2 x (half-spread + 0.5 bp regulatory + 2 bp
+  slippage), plus 2 x 1 bp for the hedge leg, commission 0. Half-spread is
+  5 bp for stocks and 2 bp for ETFs, so a hedged stock round trip costs 17 bp
+  and an ETF round trip 11 bp. (Originally a per-ticker Corwin-Schultz
+  estimate; see A4 for why that was replaced.)
   Pairs pay the stock cost on both legs, scaled by gross notional.
 * Gross, zero-cost and always-long figures are reported beside the net, never
   instead of it.
@@ -141,3 +144,24 @@ Rule, fixed before any test has run on real data:
   once on survivorship-free data (a paid source that keeps delisted names),
   and that run, logged as its own trial, is the one the gate uses.
 * H3 results stand as they are.
+
+**A4, 2026-10-05: cost model replaced, after two trials.** The first real run
+charged an average round trip of 0.57% on S&P 500 stocks. Checking the
+Corwin-Schultz estimator on the most liquid names showed why: on daily bars it
+reads AAPL, MSFT and JPM at about 17 to 21 bp half-spread and SPY at about 9 bp,
+against real quoted half-spreads well under 1 bp. It mistakes intraday
+volatility for spread, so it overstated costs 10 to 30 times and biased every
+test toward failing. The registration also called it "biased low", which was
+wrong.
+
+Replacement, deliberately conservative: a fixed half-spread of 5 bp for any
+S&P 500 stock and 2 bp for any of the 25 ETFs, on top of the unchanged 2 bp
+slippage, 0.5 bp regulatory and 1 bp hedge leg. Corwin-Schultz is kept only as
+a relative liquidity rank (an H1.b feature, and the H4.b filter).
+
+Disclosure: this was decided after seeing H1.a and H1.b under the old costs.
+What was seen: H1.a zero-cost hedged mean +0.11% per event (t +2.37), net
+-0.46%; H1.b zero-cost +0.003% (t +0.75). Under the new costs H1.a would still
+need its +0.11% to clear 0.17% of cost, so the change does not rescue it. Both
+old trials stay in the ledger and count toward the DSR hurdle; every variant,
+H1.a and H1.b included, is run again under A4 and those runs are the verdicts.

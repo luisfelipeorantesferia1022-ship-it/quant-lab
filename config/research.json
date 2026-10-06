@@ -5,14 +5,21 @@
   "holdout_start": "2025-01-01",
   "holdout_end": "2026-09-30",
   "costs": {
-    "_comment": "Per side, in basis points. Half-spread is estimated per ticker from daily High/Low (Corwin-Schultz), trailing and lagged one day so it is point-in-time.",
+    "_comment": "Amendment A4 (2026-10-05): fixed half-spread by asset class. The Corwin-Schultz estimator on daily bars read AAPL at ~17 bp and SPY at ~9 bp half-spread, 10-30x the real quotes, so it is kept only as a diagnostic. Per side, in basis points.",
+    "half_spread_model": "fixed",
+    "half_spread_bps": {
+      "stock": 5.0,
+      "etf": 2.0
+    },
     "commission_bps": 0.0,
     "regulatory_bps": 0.5,
     "slippage_bps": 2.0,
-    "half_spread_floor_bps": 1.0,
-    "half_spread_cap_bps": 100.0,
-    "half_spread_window": 21,
-    "hedge_leg_bps": 1.0
+    "hedge_leg_bps": 1.0,
+    "cs_diagnostic": {
+      "half_spread_floor_bps": 1.0,
+      "half_spread_cap_bps": 100.0,
+      "half_spread_window": 21
+    }
   },
   "gate": {
     "min_traded_events": 100,
@@ -20,7 +27,11 @@
     "min_clustered_t": 2.0,
     "min_dsr": 0.95,
     "max_top_ticker_share": 0.25,
-    "holdout_min_psr": 0.90
+    "holdout_min_psr": 0.9
   },
-  "cpcv": {"n_groups": 6, "n_test_groups": 2, "embargo_pct": 0.02}
+  "cpcv": {
+    "n_groups": 6,
+    "n_test_groups": 2,
+    "embargo_pct": 0.02
+  }
 }

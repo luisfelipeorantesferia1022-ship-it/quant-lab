@@ -61,7 +61,7 @@ def build(store, p: dict):
         ok = X.notna().all(axis=1)
         parts.append(pd.DataFrame({"ret": lab["ret"], "t1": lab["t1"], "side": np.nan,
                                    "ticker": tk})[ok].join(X[ok]))
-    ev = assemble(parts, close, None, ohlcv, p["features"])
+    ev = assemble(parts, close, None, ohlcv, p["features"], asset="etf")
     ev.side = None                                # the engine learns direction
     return ev
 

@@ -12,10 +12,14 @@ THE COST OF ONE ROUND TRIP, PER UNIT OF POSITION
     2 x (half_spread + commission + regulatory + slippage)      stock leg
   + 2 x hedge_leg                                                hedge leg
 
-* half_spread is not in any fee schedule and is usually the largest term. It
-  is ESTIMATED from the daily High/Low with Corwin-Schultz (2012), the same
-  estimator the crypto project validated against injected spreads. Trailing
-  window, lagged one day, so the cost charged on day t uses only bars before t.
+* half_spread is not in any fee schedule. AMENDMENT A4 (2026-10-05): it is a
+  FIXED value per asset class (config costs.half_spread_bps: stocks 5 bp,
+  ETFs 2 bp). The first design estimated it from daily High/Low with
+  Corwin-Schultz (2012). On real data that read AAPL at ~17 bp and SPY at
+  ~9 bp, against real quotes well under 1 bp: on daily bars the estimator
+  mistakes intraday volatility for spread in liquid names. It is kept
+  (`half_spread_bps`) only as a RELATIVE liquidity measure, for ranking and
+  as a feature, never as a cost.
 * The hedge leg is the basket (or SPY) short that turns a long into a market-
   neutral bet. It is charged because the gate scores hedged P&L.
 * Market impact is NOT modelled. At retail size in S&P 500 names it is small;
@@ -57,10 +61,11 @@ def corwin_schultz_series(high: pd.Series, low: pd.Series) -> pd.Series:
 
 
 def half_spread_bps(ohlcv: pd.DataFrame, cfg: dict | None = None) -> pd.Series:
-    """Point-in-time half-spread in bps: trailing mean, shifted one day,
-    floored and capped. A cap matters because the estimator reads a quiet,
-    wide-ranging day as pure spread."""
-    c = (cfg or load_config())["costs"]
+    """Point-in-time Corwin-Schultz half-spread in bps: trailing mean, shifted
+    one day, floored and capped. DIAGNOSTIC ONLY since amendment A4: useful to
+    rank names by relative liquidity, far too high in absolute terms for
+    liquid US stocks to be charged as a cost."""
+    c = (cfg or load_config())["costs"]["cs_diagnostic"]
     s = corwin_schultz_series(ohlcv["High"], ohlcv["Low"])
     trailing = s.rolling(c["half_spread_window"], min_periods=5).mean().shift(1)
     hs = trailing * 1e4 / 2.0
@@ -68,17 +73,15 @@ def half_spread_bps(ohlcv: pd.DataFrame, cfg: dict | None = None) -> pd.Series:
 
 
 def round_trip_cost(ohlcv: pd.DataFrame, at: pd.DatetimeIndex, hedged: bool = True,
-                    cfg: dict | None = None) -> pd.Series:
+                    cfg: dict | None = None, asset: str = "stock") -> pd.Series:
     """Round-trip cost (fraction of notional) for a position opened at each
-    timestamp in `at`. Uses the half-spread known at entry."""
+    timestamp in `at`: 2 x (half-spread + commission + regulatory + slippage),
+    plus 2 x the hedge leg when hedged. `asset` is 'stock' or 'etf'."""
     c = (cfg or load_config())["costs"]
-    hs = half_spread_bps(ohlcv, cfg).reindex(at, method="ffill")
-    hs = hs.fillna(c["half_spread_cap_bps"])        # unknown spread => assume the worst
+    hs = float(c["half_spread_bps"][asset])
     per_side = hs + c["commission_bps"] + c["regulatory_bps"] + c["slippage_bps"]
-    rt = 2.0 * per_side
-    if hedged:
-        rt = rt + 2.0 * c["hedge_leg_bps"]
-    return (rt / 1e4).rename("cost_rt")
+    rt = 2.0 * per_side + (2.0 * c["hedge_leg_bps"] if hedged else 0.0)
+    return pd.Series(rt / 1e4, index=pd.DatetimeIndex(at), name="cost_rt")
 
 
 def fixed_round_trip(bps_per_side: float, hedged: bool = True, cfg: dict | None = None) -> float:
