@@ -124,3 +124,20 @@ registration left open are fixed here, and every H2 variant uses them:
 Check of the machinery: on a synthetic panel with five planted cointegrated
 pairs, trades in the planted pairs averaged +1.8% with an 87% hit rate, while
 the remaining (spurious) pairs averaged -0.2%.
+
+**A3, 2026-10-05: free data is an upper-bound screen.** The fetch returned
+prices for 686 of 979 stocks that were members at some point since 2005. The
+missing 293 are names that were acquired, went bankrupt or changed ticker, and
+they are 20% of all member-days in the research window: 34% in 2006, falling
+to 3% in 2024. That is the survivorship bias the known-limits section warned
+about, and it is large. Its direction mostly flatters H1, H2 and H4 (oversold
+names that kept falling to zero, and pairs that broke apart, are the ones
+missing). H3 trades ETFs and is not affected.
+
+Rule, fixed before any test has run on real data:
+* A variant that FAILS on this free data is closed. It failed with the bias
+  helping it.
+* A variant that PASSES is not believed yet. Before the holdout it is re-run
+  once on survivorship-free data (a paid source that keeps delisted names),
+  and that run, logged as its own trial, is the one the gate uses.
+* H3 results stand as they are.
