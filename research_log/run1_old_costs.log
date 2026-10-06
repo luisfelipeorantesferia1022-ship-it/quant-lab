@@ -1,0 +1,65 @@
+
+##############################################################################
+# H1.a
+##############################################################################
+H1.a: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   17944 events, long 10908, short 7036
+==============================================================================
+ H1.a  ->  FAIL
+==============================================================================
+   events 17944, traded 17944, week clusters 962, ESS 751.9
+   per traded event               mean       t
+   gross (unhedged)           +0.1502%   +1.91
+   always-long same size      +0.1577%   +1.89
+   hedged, zero cost          +0.1096%   +2.37
+   hedged, NET of costs       -0.4573%   -9.93   <- scored
+   avg round-trip cost 0.5669%
+   hurdle SR0 0.0000 over 2 trials; best path SR -0.1175
+   DSR net 0.001   (zero cost 0.779)
+   top contributor NRG = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.004573  > 0
+     [ ] clustered t (net)              -9.928  >= 2.0
+     [ ] DSR (net, at ESS)           0.0006555  >= 0.95
+     [x] ESS                             751.9  >= 30
+     [x] traded events                   17944  >= 100
+     [x] top ticker share              0.01022  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H1.b
+##############################################################################
+H1.b: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   17944 events, long 10908, short 7036
+==============================================================================
+ H1.b  ->  FAIL
+==============================================================================
+   events 17944, traded 4083, week clusters 593, ESS 751.9
+   per traded event               mean       t
+   gross (unhedged)           -0.0009%   -0.21
+   always-long same size      +0.0008%   +0.17
+   hedged, zero cost          +0.0026%   +0.75
+   hedged, NET of costs       -0.0118%   -3.47   <- scored
+   avg round-trip cost 0.6554%
+   hurdle SR0 0.0450 over 5 trials; best path SR -0.0110
+   DSR net 0.062   (zero cost 0.217)
+   top contributor FHN = 6% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0001182  > 0
+     [ ] clustered t (net)              -3.471  >= 2.0
+     [ ] DSR (net, at ESS)              0.0622  >= 0.95
+     [x] ESS                             751.9  >= 30
+     [x] traded events                    4083  >= 100
+     [x] top ticker share              0.05726  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H1.c
+##############################################################################
+H1.c: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN

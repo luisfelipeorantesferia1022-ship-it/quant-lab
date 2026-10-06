@@ -1,0 +1,448 @@
+
+##############################################################################
+# H1.a
+##############################################################################
+H1.a: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   17944 events, long 10908, short 7036
+==============================================================================
+ H1.a  ->  FAIL
+==============================================================================
+   events 17944, traded 17944, week clusters 962, ESS 751.9
+   per traded event               mean       t
+   gross (unhedged)           +0.1502%   +1.91
+   always-long same size      +0.1577%   +1.89
+   hedged, zero cost          +0.1096%   +2.37
+   hedged, NET of costs       -0.0604%   -1.31   <- scored
+   avg round-trip cost 0.1700%
+   hurdle SR0 0.0442 over 3 trials; best path SR -0.0155
+   DSR net 0.051   (zero cost 0.331)
+   top contributor FHN = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.000604  > 0
+     [ ] clustered t (net)              -1.308  >= 2.0
+     [ ] DSR (net, at ESS)              0.0508  >= 0.95
+     [x] ESS                             751.9  >= 30
+     [x] traded events                   17944  >= 100
+     [x] top ticker share              0.01002  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H1.b
+##############################################################################
+H1.b: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   17944 events, long 10908, short 7036
+==============================================================================
+ H1.b  ->  FAIL
+==============================================================================
+   events 17944, traded 4083, week clusters 593, ESS 751.9
+   per traded event               mean       t
+   gross (unhedged)           -0.0009%   -0.21
+   always-long same size      +0.0008%   +0.17
+   hedged, zero cost          +0.0026%   +0.75
+   hedged, NET of costs       -0.0006%   -0.17   <- scored
+   avg round-trip cost 0.1700%
+   hurdle SR0 0.0473 over 5 trials; best path SR 0.0118
+   DSR net 0.162   (zero cost 0.198)
+   top contributor FHN = 5% of |net P&L|
+   gate:
+     [ ] net mean > 0               -5.731e-06  > 0
+     [ ] clustered t (net)             -0.1676  >= 2.0
+     [ ] DSR (net, at ESS)              0.1619  >= 0.95
+     [x] ESS                             751.9  >= 30
+     [x] traded events                    4083  >= 100
+     [x] top ticker share               0.0506  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H1.c
+##############################################################################
+H1.c: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   4891 events, long 3641, short 1250
+==============================================================================
+ H1.c  ->  FAIL
+==============================================================================
+   events 4891, traded 4891, week clusters 850, ESS 581.8
+   per traded event               mean       t
+   gross (unhedged)           +0.0412%   +0.31
+   always-long same size      +0.0831%   +0.62
+   hedged, zero cost          -0.0406%   -0.44
+   hedged, NET of costs       -0.2106%   -2.27   <- scored
+   avg round-trip cost 0.1700%
+   hurdle SR0 0.0534 over 5 trials; best path SR -0.0408
+   DSR net 0.011   (zero cost 0.070)
+   top contributor FHN = 2% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.002106  > 0
+     [ ] clustered t (net)              -2.275  >= 2.0
+     [ ] DSR (net, at ESS)             0.01143  >= 0.95
+     [x] ESS                             581.8  >= 30
+     [x] traded events                    4891  >= 100
+     [x] top ticker share               0.0172  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H4.a
+##############################################################################
+H4.a: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   72976 position-weeks
+==============================================================================
+ H4.a  ->  FAIL
+==============================================================================
+   events 72976, traded 72976, week clusters 991, ESS 1330.3
+   per traded event               mean       t
+   gross (unhedged)           +0.0842%   +1.81
+   always-long same size      +0.2606%   +2.55
+   hedged, zero cost          +0.0842%   +1.81
+   hedged, NET of costs       -0.0858%   -1.85   <- scored
+   avg round-trip cost 0.1700%
+   hurdle SR0 0.0540 over 6 trials; best path SR -0.0186
+   DSR net 0.004   (zero cost 0.096)
+   top contributor DVN = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0008585  > 0
+     [ ] clustered t (net)              -1.849  >= 2.0
+     [ ] DSR (net, at ESS)            0.004175  >= 0.95
+     [x] ESS                              1330  >= 30
+     [x] traded events                   72976  >= 100
+     [x] top ticker share              0.01298  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H4.b
+##############################################################################
+H4.b: building events ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   24972 position-weeks
+==============================================================================
+ H4.b  ->  FAIL
+==============================================================================
+   events 24972, traded 24972, week clusters 991, ESS 1280.3
+   per traded event               mean       t
+   gross (unhedged)           +0.0502%   +1.27
+   always-long same size      +0.2520%   +3.00
+   hedged, zero cost          +0.0502%   +1.27
+   hedged, NET of costs       -0.1198%   -3.03   <- scored
+   avg round-trip cost 0.1700%
+   hurdle SR0 0.0530 over 7 trials; best path SR -0.0361
+   DSR net 0.001   (zero cost 0.089)
+   top contributor CCL = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.001198  > 0
+     [ ] clustered t (net)              -3.029  >= 2.0
+     [ ] DSR (net, at ESS)           0.0006779  >= 0.95
+     [x] ESS                              1280  >= 30
+     [x] traded events                   24972  >= 100
+     [x] top ticker share             0.009545  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H3.a
+##############################################################################
+H3.a: building events ...
+   23673 events across 25 ETFs
+==============================================================================
+ H3.a  ->  FAIL
+==============================================================================
+   events 23673, traded 8098, week clusters 753, ESS 962.4
+   per traded event               mean       t
+   gross (unhedged)           -0.0081%   -1.05
+   always-long same size      -0.0078%   -0.97
+   hedged, zero cost          -0.0032%   -1.20
+   hedged, NET of costs       -0.0047%   -1.72   <- scored
+   avg round-trip cost 0.1100%
+   hurdle SR0 0.0451 over 8 trials; best path SR -0.0080
+   DSR net 0.052   (zero cost 0.064)
+   top contributor USO = 26% of |net P&L|
+   gate:
+     [ ] net mean > 0               -4.662e-05  > 0
+     [ ] clustered t (net)              -1.722  >= 2.0
+     [ ] DSR (net, at ESS)             0.05226  >= 0.95
+     [x] ESS                             962.4  >= 30
+     [x] traded events                    8098  >= 100
+     [ ] top ticker share               0.2645  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H3.b
+##############################################################################
+H3.b: building events ...
+   47136 events across 25 ETFs
+==============================================================================
+ H3.b  ->  FAIL
+==============================================================================
+   events 47136, traded 23431, week clusters 949, ESS 978.3
+   per traded event               mean       t
+   gross (unhedged)           -0.0056%   -1.27
+   always-long same size      -0.0053%   -1.17
+   hedged, zero cost          -0.0022%   -1.77
+   hedged, NET of costs       -0.0039%   -3.07   <- scored
+   avg round-trip cost 0.1100%
+   hurdle SR0 0.0458 over 9 trials; best path SR -0.0047
+   DSR net 0.059   (zero cost 0.091)
+   top contributor USO = 20% of |net P&L|
+   gate:
+     [ ] net mean > 0               -3.889e-05  > 0
+     [ ] clustered t (net)               -3.07  >= 2.0
+     [ ] DSR (net, at ESS)             0.05859  >= 0.95
+     [x] ESS                             978.3  >= 30
+     [x] traded events                   23431  >= 100
+     [x] top ticker share               0.1986  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H3.c
+##############################################################################
+H3.c: building events ...
+   23631 events across 25 ETFs
+==============================================================================
+ H3.c  ->  FAIL
+==============================================================================
+   events 23631, traded 7470, week clusters 719, ESS 821.4
+   per traded event               mean       t
+   gross (unhedged)           -0.0078%   -0.95
+   always-long same size      -0.0070%   -0.83
+   hedged, zero cost          -0.0034%   -1.16
+   hedged, NET of costs       -0.0050%   -1.68   <- scored
+   avg round-trip cost 0.1100%
+   hurdle SR0 0.0463 over 10 trials; best path SR -0.0057
+   DSR net 0.069   (zero cost 0.086)
+   top contributor USO = 19% of |net P&L|
+   gate:
+     [ ] net mean > 0               -5.032e-05  > 0
+     [ ] clustered t (net)              -1.684  >= 2.0
+     [ ] DSR (net, at ESS)             0.06942  >= 0.95
+     [x] ESS                             821.4  >= 30
+     [x] traded events                    7470  >= 100
+     [x] top ticker share               0.1864  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H2.a
+##############################################################################
+H2.a: forming pairs and trading them ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   formation 2005-07-01: 20 pairs, 0 trades so far
+   formation 2006-01-03: 20 pairs, 30 trades so far
+   formation 2006-07-03: 20 pairs, 59 trades so far
+   formation 2007-01-03: 20 pairs, 93 trades so far
+   formation 2007-07-02: 20 pairs, 133 trades so far
+   formation 2008-01-02: 20 pairs, 185 trades so far
+   formation 2008-07-01: 20 pairs, 254 trades so far
+   formation 2009-01-02: 20 pairs, 285 trades so far
+   formation 2009-07-01: 20 pairs, 306 trades so far
+   formation 2010-01-04: 20 pairs, 320 trades so far
+   formation 2010-07-01: 20 pairs, 343 trades so far
+   formation 2011-01-03: 20 pairs, 376 trades so far
+   formation 2011-07-01: 20 pairs, 410 trades so far
+   formation 2012-01-03: 20 pairs, 434 trades so far
+   formation 2012-07-02: 20 pairs, 452 trades so far
+   formation 2013-01-02: 20 pairs, 482 trades so far
+   formation 2013-07-01: 20 pairs, 510 trades so far
+   formation 2014-01-02: 20 pairs, 539 trades so far
+   formation 2014-07-01: 20 pairs, 573 trades so far
+   formation 2015-01-02: 20 pairs, 601 trades so far
+   formation 2015-07-01: 20 pairs, 630 trades so far
+   formation 2016-01-04: 20 pairs, 668 trades so far
+   formation 2016-07-01: 20 pairs, 692 trades so far
+   formation 2017-01-03: 20 pairs, 729 trades so far
+   formation 2017-07-03: 20 pairs, 753 trades so far
+   formation 2018-01-02: 20 pairs, 801 trades so far
+   formation 2018-07-02: 20 pairs, 844 trades so far
+   formation 2019-01-02: 20 pairs, 873 trades so far
+   formation 2019-07-01: 20 pairs, 903 trades so far
+   formation 2020-01-02: 20 pairs, 952 trades so far
+   formation 2020-07-01: 20 pairs, 971 trades so far
+   formation 2021-01-04: 20 pairs, 1005 trades so far
+   formation 2021-07-01: 20 pairs, 1042 trades so far
+   formation 2022-01-03: 20 pairs, 1086 trades so far
+   formation 2022-07-01: 20 pairs, 1112 trades so far
+   formation 2023-01-03: 20 pairs, 1143 trades so far
+   formation 2023-07-03: 20 pairs, 1178 trades so far
+   formation 2024-01-02: 20 pairs, 1210 trades so far
+   formation 2024-07-01: 20 pairs, 1238 trades so far
+   1238 trades across 569 pairs
+==============================================================================
+ H2.a  ->  FAIL
+==============================================================================
+   events 1238, traded 1238, week clusters 658, ESS 220.9
+   per traded event               mean       t
+   gross (unhedged)           +0.0739%   +0.42
+   always-long same size      -0.0180%   -0.10
+   hedged, zero cost          +0.0739%   +0.42
+   hedged, NET of costs       -0.0761%   -0.43   <- scored
+   avg round-trip cost 0.1500%
+   hurdle SR0 0.0533 over 11 trials; best path SR -0.0133
+   DSR net 0.161   (zero cost 0.275)
+   top contributor CB|USB = 2% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0007607  > 0
+     [ ] clustered t (net)             -0.4324  >= 2.0
+     [ ] DSR (net, at ESS)              0.1613  >= 0.95
+     [x] ESS                             220.9  >= 30
+     [x] traded events                    1238  >= 100
+     [x] top ticker share              0.01704  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H2.b
+##############################################################################
+H2.b: forming pairs and trading them ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   formation 2005-07-01: 20 pairs, 0 trades so far
+   formation 2006-01-03: 20 pairs, 30 trades so far
+   formation 2006-07-03: 20 pairs, 59 trades so far
+   formation 2007-01-03: 20 pairs, 93 trades so far
+   formation 2007-07-02: 20 pairs, 133 trades so far
+   formation 2008-01-02: 20 pairs, 185 trades so far
+   formation 2008-07-01: 20 pairs, 254 trades so far
+   formation 2009-01-02: 20 pairs, 285 trades so far
+   formation 2009-07-01: 20 pairs, 306 trades so far
+   formation 2010-01-04: 20 pairs, 320 trades so far
+   formation 2010-07-01: 20 pairs, 343 trades so far
+   formation 2011-01-03: 20 pairs, 376 trades so far
+   formation 2011-07-01: 20 pairs, 410 trades so far
+   formation 2012-01-03: 20 pairs, 434 trades so far
+   formation 2012-07-02: 20 pairs, 452 trades so far
+   formation 2013-01-02: 20 pairs, 482 trades so far
+   formation 2013-07-01: 20 pairs, 510 trades so far
+   formation 2014-01-02: 20 pairs, 539 trades so far
+   formation 2014-07-01: 20 pairs, 573 trades so far
+   formation 2015-01-02: 20 pairs, 601 trades so far
+   formation 2015-07-01: 20 pairs, 630 trades so far
+   formation 2016-01-04: 20 pairs, 668 trades so far
+   formation 2016-07-01: 20 pairs, 692 trades so far
+   formation 2017-01-03: 20 pairs, 729 trades so far
+   formation 2017-07-03: 20 pairs, 753 trades so far
+   formation 2018-01-02: 20 pairs, 801 trades so far
+   formation 2018-07-02: 20 pairs, 844 trades so far
+   formation 2019-01-02: 20 pairs, 873 trades so far
+   formation 2019-07-01: 20 pairs, 903 trades so far
+   formation 2020-01-02: 20 pairs, 952 trades so far
+   formation 2020-07-01: 20 pairs, 971 trades so far
+   formation 2021-01-04: 20 pairs, 1005 trades so far
+   formation 2021-07-01: 20 pairs, 1042 trades so far
+   formation 2022-01-03: 20 pairs, 1086 trades so far
+   formation 2022-07-01: 20 pairs, 1112 trades so far
+   formation 2023-01-03: 20 pairs, 1143 trades so far
+   formation 2023-07-03: 20 pairs, 1178 trades so far
+   formation 2024-01-02: 20 pairs, 1210 trades so far
+   formation 2024-07-01: 20 pairs, 1238 trades so far
+   1238 trades across 569 pairs
+==============================================================================
+ H2.b  ->  FAIL
+==============================================================================
+   events 1238, traded 532, week clusters 355, ESS 220.9
+   per traded event               mean       t
+   gross (unhedged)           -0.0057%   -1.13
+   always-long same size      -0.0082%   -1.42
+   hedged, zero cost          -0.0057%   -1.13
+   hedged, NET of costs       -0.0085%   -1.68   <- scored
+   avg round-trip cost 0.1500%
+   hurdle SR0 0.0478 over 12 trials; best path SR -0.0041
+   DSR net 0.223   (zero cost 0.256)
+   top contributor EXPE|MGM = 3% of |net P&L|
+   gate:
+     [ ] net mean > 0               -8.464e-05  > 0
+     [ ] clustered t (net)              -1.685  >= 2.0
+     [ ] DSR (net, at ESS)              0.2233  >= 0.95
+     [x] ESS                             220.9  >= 30
+     [x] traded events                     532  >= 100
+     [x] top ticker share               0.0262  <= 0.25
+     [x] pre-registered                   True  True
+
+##############################################################################
+# H2.c
+##############################################################################
+H2.c: forming pairs and trading them ...
+   universe: 959 member tickers, 308 with no price file (21.6% of member-days lost)
+   e.g. missing: AABA, ABC, ABKFQ, ABMD, ABS, ACAS, ACS, ADS, AET, AGN
+   formation 2005-07-01: 20 pairs, 0 trades so far
+   formation 2006-01-03: 20 pairs, 21 trades so far
+   formation 2006-07-03: 20 pairs, 37 trades so far
+   formation 2007-01-03: 20 pairs, 55 trades so far
+   formation 2007-07-02: 20 pairs, 80 trades so far
+   formation 2008-01-02: 20 pairs, 113 trades so far
+   formation 2008-07-01: 20 pairs, 167 trades so far
+   formation 2009-01-02: 20 pairs, 190 trades so far
+   formation 2009-07-01: 20 pairs, 193 trades so far
+   formation 2010-01-04: 20 pairs, 197 trades so far
+   formation 2010-07-01: 20 pairs, 204 trades so far
+   formation 2011-01-03: 20 pairs, 225 trades so far
+   formation 2011-07-01: 20 pairs, 246 trades so far
+   formation 2012-01-03: 20 pairs, 258 trades so far
+   formation 2012-07-02: 20 pairs, 263 trades so far
+   formation 2013-01-02: 20 pairs, 282 trades so far
+   formation 2013-07-01: 20 pairs, 292 trades so far
+   formation 2014-01-02: 20 pairs, 308 trades so far
+   formation 2014-07-01: 20 pairs, 339 trades so far
+   formation 2015-01-02: 20 pairs, 358 trades so far
+   formation 2015-07-01: 20 pairs, 379 trades so far
+   formation 2016-01-04: 20 pairs, 404 trades so far
+   formation 2016-07-01: 20 pairs, 415 trades so far
+   formation 2017-01-03: 20 pairs, 442 trades so far
+   formation 2017-07-03: 20 pairs, 455 trades so far
+   formation 2018-01-02: 20 pairs, 485 trades so far
+   formation 2018-07-02: 20 pairs, 512 trades so far
+   formation 2019-01-02: 20 pairs, 532 trades so far
+   formation 2019-07-01: 20 pairs, 543 trades so far
+   formation 2020-01-02: 20 pairs, 577 trades so far
+   formation 2020-07-01: 20 pairs, 593 trades so far
+   formation 2021-01-04: 20 pairs, 607 trades so far
+   formation 2021-07-01: 20 pairs, 638 trades so far
+   formation 2022-01-03: 20 pairs, 671 trades so far
+   formation 2022-07-01: 20 pairs, 682 trades so far
+   formation 2023-01-03: 20 pairs, 705 trades so far
+   formation 2023-07-03: 20 pairs, 726 trades so far
+   formation 2024-01-02: 20 pairs, 748 trades so far
+   formation 2024-07-01: 20 pairs, 766 trades so far
+   766 trades across 437 pairs
+==============================================================================
+ H2.c  ->  FAIL
+==============================================================================
+   events 766, traded 766, week clusters 456, ESS 193.7
+   per traded event               mean       t
+   gross (unhedged)           -0.0143%   -0.06
+   always-long same size      +0.0434%   +0.17
+   hedged, zero cost          -0.0143%   -0.06
+   hedged, NET of costs       -0.1643%   -0.65   <- scored
+   avg round-trip cost 0.1500%
+   hurdle SR0 0.0522 over 13 trials; best path SR -0.0271
+   DSR net 0.134   (zero cost 0.224)
+   top contributor FMCC|FNMA = 2% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.001643  > 0
+     [ ] clustered t (net)             -0.6547  >= 2.0
+     [ ] DSR (net, at ESS)              0.1339  >= 0.95
+     [x] ESS                             193.7  >= 30
+     [x] traded events                     766  >= 100
+     [x] top ticker share              0.01682  <= 0.25
+     [x] pre-registered                   True  True
+
+# Research ledger: 13 entries, chain intact
+
+| # | variant | phase | events | traded | net mean | t | DSR | zero-cost mean | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | H1.a | research | 17944 | 17944 | -0.457% | -9.93 | 0.001 | +0.110% | FAIL |
+| 2 | H1.b | research | 17944 | 4083 | -0.012% | -3.47 | 0.062 | +0.003% | FAIL |
+| 3 | H1.a | research | 17944 | 17944 | -0.060% | -1.31 | 0.051 | +0.110% | FAIL |
+| 4 | H1.b | research | 17944 | 4083 | -0.001% | -0.17 | 0.162 | +0.003% | FAIL |
+| 5 | H1.c | research | 4891 | 4891 | -0.211% | -2.27 | 0.011 | -0.041% | FAIL |
+| 6 | H4.a | research | 72976 | 72976 | -0.086% | -1.85 | 0.004 | +0.084% | FAIL |
+| 7 | H4.b | research | 24972 | 24972 | -0.120% | -3.03 | 0.001 | +0.050% | FAIL |
+| 8 | H3.a | research | 23673 | 8098 | -0.005% | -1.72 | 0.052 | -0.003% | FAIL |
+| 9 | H3.b | research | 47136 | 23431 | -0.004% | -3.07 | 0.059 | -0.002% | FAIL |
+| 10 | H3.c | research | 23631 | 7470 | -0.005% | -1.68 | 0.069 | -0.003% | FAIL |
+| 11 | H2.a | research | 1238 | 1238 | -0.076% | -0.43 | 0.161 | +0.074% | FAIL |
+| 12 | H2.b | research | 1238 | 532 | -0.008% | -1.68 | 0.223 | -0.006% | FAIL |
+| 13 | H2.c | research | 766 | 766 | -0.164% | -0.65 | 0.134 | -0.014% | FAIL |
