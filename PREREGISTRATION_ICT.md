@@ -303,4 +303,22 @@ counts as a trial, and must be registered before any research run.
 
 ## Amendments
 
-(none)
+**I-A1, 2026-10-09: days the vendor flags as degraded.** Written after the
+research download finished and before any intraday file was opened or read
+by any code. The download warned that Databento marks some days of the
+GLBX.MDP3 dataset as "degraded" (data available, but possibly incomplete or
+incorrect; the first three listed were 2014-06-11 to 2014-06-13). This file
+did not say what to do with such days. Rule, fixed now:
+
+* Databento's per-day condition list for the download period is saved to
+  `data/intraday/conditions_research.json` (free metadata call).
+* Every trading day whose condition is anything other than `available` is
+  excluded from the calibration sample, the research window and the
+  acceptance checks, for both instruments. So is the next trading day, since
+  its previous-day high and low would come from the flagged day.
+* The number of excluded days is reported with every run. If more than 2% of
+  research-window trading days are excluded, that is reported as a data
+  limitation in the result.
+
+This is a data rule decided before any data was read; no definition,
+parameter or threshold of H10 changes, so it is not a trial.

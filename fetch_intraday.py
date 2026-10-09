@@ -90,6 +90,8 @@ def main() -> int:
     ap.add_argument("--download", action="store_true", help="actually download (default: cost only)")
     ap.add_argument("--max-usd", type=float, default=None, help="refuse to download if the quote exceeds this")
     ap.add_argument("--holdout", action="store_true", help="the one holdout download (needs an H10 research PASS)")
+    ap.add_argument("--conditions", action="store_true",
+                    help="save Databento's per-day data-quality flags (free metadata call)")
     args = ap.parse_args()
 
     try:
@@ -104,6 +106,22 @@ def main() -> int:
     start, end = HOLDOUT if args.holdout else RESEARCH
 
     client = db.Historical()  # reads DATABENTO_API_KEY; raises if missing
+
+    if args.conditions:
+        rows = with_retries(lambda: client.metadata.get_dataset_condition(
+            dataset=DATASET, start_date=start, end_date=end), "conditions")
+        OUT.mkdir(parents=True, exist_ok=True)
+        tag = "holdout" if args.holdout else "research"
+        path = OUT / f"conditions_{tag}.json"
+        path.write_text(json.dumps(rows, indent=1), encoding="utf-8")
+        bad = [r for r in rows if r.get("condition") != "available"]
+        print(f"{len(rows)} days checked, {len(bad)} not 'available'. Saved to {path}")
+        for r in bad[:40]:
+            print(f"  {r['date']}  {r['condition']}")
+        if len(bad) > 40:
+            print(f"  ... and {len(bad) - 40} more (see the file)")
+        return 0
+
     req = dict(dataset=DATASET, symbols=SYMBOLS, stype_in=STYPE_IN, schema=SCHEMA, start=start, end=end)
 
     total_usd, total_bytes, per = 0.0, 0, {}
