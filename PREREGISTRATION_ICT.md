@@ -343,3 +343,33 @@ Total excluded: 46 research sessions (1.32%). Not a trial: no definition,
 parameter or threshold changes. Also noted and kept: four March 2020
 sessions miss about 14 RTH minutes each; these are the market-wide circuit
 breaker halts, not data errors.
+
+**I-A3, 2026-10-09: H10.b limit price on the tick grid.** Found in the
+calibration review (below). When the continuation gap is an odd number of
+ticks wide, its midpoint E falls between two ticks (for example 1852.875),
+and "fill price E" is not a price that can trade. Rule: the H10.b limit is
+placed at E rounded to the next tick toward the market (up for a long, down
+for a short), the slightly worse price; the trade-through rule then applies
+to that limit. H10.a is unchanged: "a 1-minute bar trades at or below E"
+means the same whether E is rounded or not. Not a trial: it makes the
+registered rule executable and moves no threshold in the strategy's favour.
+
+**Calibration review, 2026-10-09 (procedure note, not a trial).** The
+review described under "Calibration" was planned as a visual check by Luis
+against how TJR marks charts. Luis has only the transcript, not TJR's
+charts, so that half of the check cannot be done by anyone here and remains
+a stated limitation ("Mechanical is not discretionary"). The rules-versus-
+code half was done by Claude: setups in the calibration sample were detected
+(H10.a: 4, H10.b: 15, both instruments, 145 sessions) and drawn with every
+rule's mark labelled, each chart ending at the entry bar so no outcome was
+shown. Six charts (four H10.a, two H10.b, longs and shorts) were traced step
+by step against S1 to S5 and the entry, stop and target rules; all matched
+the text. The only defect found is fixed by I-A3. No P&L, R or win rate was
+computed for the calibration sample.
+
+Observation stated before the research run, from setup counts only (counts
+are not outcomes): H10.a found about 2 setups per instrument per 145
+sessions. At that rate the research window would give roughly 50 trades per
+instrument, below the gate's minimum of 100, which would fail H10.a on that
+check regardless of results. This is reported now so it cannot be read as
+an excuse afterwards.
