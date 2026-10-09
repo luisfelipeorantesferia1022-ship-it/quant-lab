@@ -3,7 +3,8 @@
 **Status: CLOSED 2026-10-05.** All 11 variants failed the gate (ledger rows 1 to 24,
 including two runs under the old cost model and an independent re-run on
 Windows). No hypothesis reached the holdout, which remains unseen. Continued
-in `PREREGISTRATION_BATCH2.md`.
+in `PREREGISTRATION_BATCH2.md`. H1, H2 and H4 were re-run on survivorship-free
+data under its amendment B3.
 
 **Registered 2026-10-02, before any US stock price was downloaded for this
 program.** The machine-readable version is `config/preregistration.json`, and

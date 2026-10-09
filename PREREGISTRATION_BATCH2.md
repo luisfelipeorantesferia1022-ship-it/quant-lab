@@ -171,3 +171,47 @@ Response, chosen so that nothing gets easier:
   ETF series and must pass on both, the same way stock hypotheses must pass
   under both delisting policies. One ledger row per variant, scored on the
   worse of the two.
+
+**B3, 2026-10-09: batch 1 stock hypotheses re-run on the Sharadar data.**
+Written after batch 2 closed and before any batch 1 hypothesis has been run on
+Sharadar data. Batch 1's H1 (oversold bounce), H2 (pairs) and H4 (weekly
+reversal) ran only on free Yahoo data, which is missing about 20% of
+member-days, and were closed under A3 on the argument that the missing names
+would have flattered them. That argument was never measured. This amendment
+measures it. H3 is not re-run: it trades ETFs, which have no delisting gap.
+
+*Trials.* Eight new research variants, one per batch 1 stock variant:
+H1.a.S, H1.b.S, H1.c.S, H2.a.S, H2.b.S, H2.c.S, H4.a.S, H4.b.S. Their parameters
+are the registered batch 1 parameters (A2 and A4 included) plus
+`"data": "sharadar"`. Each is one ledger trial and counts toward the DSR
+hurdle of everything after it (about 39 trials by the end).
+
+*Data.* Sharadar stock prices, membership and sectors, gated by the batch 2
+data check (D1 to D5 passed). The SPY series used by H1's market filter and
+H2's volatility feature comes from Sharadar's fund prices; SPY agreed with
+Yahoo at a correlation of 1.0000 in D6.
+
+*Two operational details the new data forces, fixed now:*
+* Sectors. Sharadar labels every name, including those that left the index,
+  so the A2 rule (assign by return correlation) applies only to the few names
+  it does not label. Sharadar's sector is the last known one: the same mild
+  lookahead batch 1 already disclosed.
+* H1 at a delisting. The triple-barrier labeler drops any event whose 14-day
+  expiry falls beyond the end of a stock's price history. On Yahoo this almost
+  never happened, because delisted names were absent. On Sharadar it would
+  silently drop trades opened shortly before a delisting, which is exactly the
+  bias this re-run exists to remove. For a stock whose prices end before the
+  end of the research window, the expiry is therefore set to its last close
+  (exit at the last close, the batch 2 rule). H2 and H4 already exit at the
+  last close.
+
+*Gate.* Batch 1's gate, unchanged (event-level DSR at the effective sample
+size, hurdle from every ledger trial). B1's portfolio DSR is not used. A
+variant that passes under the last-close exit must also pass with
+performance-related delistings returning -30% from the last close (the
+batch 2 sensitivity) before it counts; that second run is made only if
+needed, logged as its own row, and the worse verdict stands.
+
+*What follows.* If any variant passes both, the best by DSR goes to the
+holdout under batch 1 rule 3 (one look), then paper trading. If none passes,
+the batch 1 closure is confirmed by measurement and the program stays closed.

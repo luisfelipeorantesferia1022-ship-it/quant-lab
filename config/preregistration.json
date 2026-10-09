@@ -69,6 +69,79 @@
       "vol_horizon_days": 5,
       "max_hold_days": 14
      }
+    },
+    "H1.a.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": null,
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
+    },
+    "H1.b.S": {
+     "params": {
+      "mode": "meta",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": null,
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14,
+      "prob_floor": 0.55,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
+    },
+    "H1.c.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rsi_window": 14,
+      "rsi_long": 35,
+      "rsi_short": 65,
+      "regime": "SPY_vs_MA20",
+      "vol_filter": "top_quintile_realized_vol_20d",
+      "entry_lag_days": 1,
+      "pt_sl": [
+       1.0,
+       1.0
+      ],
+      "vol_span": 50,
+      "vol_horizon_days": 5,
+      "max_hold_days": 14,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
     }
    }
   },
@@ -147,6 +220,88 @@
       "max_hold_cap_days": 60,
       "entry_lag_days": 1
      }
+    },
+    "H2.a.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.0,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
+    },
+    "H2.b.S": {
+     "params": {
+      "mode": "meta",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.0,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1,
+      "prob_floor": 0.55,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
+    },
+    "H2.c.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "liquidity_top_n": 200,
+      "same_sector": true,
+      "formation_days": 252,
+      "formation_months": [
+       1,
+       7
+      ],
+      "johansen_sig": "95%",
+      "half_life_range": [
+       3,
+       30
+      ],
+      "max_pairs": 20,
+      "entry_z": 2.5,
+      "kalman_delta": 0.0001,
+      "max_hold_halflives": 3,
+      "max_hold_cap_days": 60,
+      "entry_lag_days": 1,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
     }
    }
   },
@@ -266,6 +421,40 @@
       "spread_filter": "lowest_tercile_half_spread",
       "entry_lag_days": 1
      }
+    },
+    "H4.a.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rebalance": "weekly_last_session",
+      "lookback_sessions": 5,
+      "hold_sessions": 5,
+      "quantile": 0.1,
+      "spread_filter": null,
+      "entry_lag_days": 1,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
+    },
+    "H4.b.S": {
+     "params": {
+      "mode": "rule",
+      "universe": "sp500_pit",
+      "min_price": 5,
+      "min_dollar_vol_20d": 20000000,
+      "rebalance": "weekly_last_session",
+      "lookback_sessions": 5,
+      "hold_sessions": 5,
+      "quantile": 0.1,
+      "spread_filter": "lowest_tercile_half_spread",
+      "entry_lag_days": 1,
+      "data": "sharadar"
+     },
+     "registered_at": "2026-10-09",
+     "amendment": "B3"
     }
    }
   },
@@ -422,5 +611,7 @@
   }
  },
  "batch2_registered_at": "2026-10-06",
- "batch2_trial_budget": 7
+ "batch2_trial_budget": 7,
+ "b3_registered_at": "2026-10-09",
+ "b3_trial_budget": 8
 }
