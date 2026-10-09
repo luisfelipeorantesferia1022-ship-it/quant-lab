@@ -1,5 +1,9 @@
 # Pre-registration H10: TJR "Smart Money Concepts" setup on index futures
 
+**Status: CLOSED 2026-10-09.** Both variants failed the gate on both
+instruments (ledger rows 40 and 41). No variant reaches the holdout, which
+was never downloaded. See "Result" at the end.
+
 **Registered 2026-10-09, before any intraday data was purchased, downloaded or
 viewed for this program.** Machine-readable spec: `config/preregistration.json`
 (hypothesis H10, variants H10.a and H10.b). The trial ledger refuses any
@@ -373,3 +377,47 @@ sessions. At that rate the research window would give roughly 50 trades per
 instrument, below the gate's minimum of 100, which would fail H10.a on that
 check regardless of results. This is reported now so it cannot be read as
 an excuse afterwards.
+
+## Result, 2026-10-09 (ledger rows 40 and 41)
+
+Research window 2011-01-03 to 2024-12-31, 3,446 usable sessions per
+instrument, micro-contract costs. Net mean is in R per trade.
+
+| | trades | win rate | gross R | cost R | net R | t (net) | DSR | placebo net R | verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| H10.a NQ | 130 | 19% | -0.17 | 0.23 | -0.40 | -2.64 | 0.001 | -0.16 | FAIL |
+| H10.a ES | 91 | 27% | +0.09 | 0.28 | -0.19 | -0.95 | 0.058 | -0.13 | FAIL |
+| H10.b NQ | 263 | 35% | -0.04 | 0.08 | -0.12 | -1.49 | 0.001 | +0.12 | FAIL |
+| H10.b ES | 165 | 35% | +0.03 | 0.10 | -0.08 | -0.64 | 0.030 | -0.27 | FAIL |
+
+What it says:
+
+* **No signal before costs.** Zero-cost results are within noise of zero
+  for all four (t between -1.14 and +0.47). The setup does not pick
+  direction or timing better than chance in this data.
+* **Costs then make it negative.** The 1-minute entry (H10.a) has tight
+  stops (median 6.75 NQ points, 3.25 ES points), so fixed costs take 0.23 to
+  0.28 R per trade. H10.b's wider stops cut costs to about 0.1 R, but there
+  was nothing underneath to keep.
+* **The placebo does as well or better in three of four cases.** Keeping each
+  trade's time, stop and target but flipping a coin for direction gave a
+  better result for H10.a on NQ and ES and for H10.b on NQ. Only H10.b on ES
+  beat its placebo, and that variant was still negative.
+* **No regime or cost assumption rescues it.** No variant is positive in
+  more than 5 of the 14 years; the best stretch (H10.b on ES, 2020 to 2022)
+  is followed by losing years. With E-mini costs (cheaper per point) all
+  four results are still negative, and with no costs at all two of four are
+  slightly positive and none is distinguishable from zero.
+* **H10.a on NQ is reliably negative** (t -2.64), the only result here
+  distinguishable from zero, and in the losing direction.
+
+Correction to the pre-run observation above: it predicted about 50 H10.a
+trades per instrument from the calibration sample. The research window gave
+130 (NQ) and 91 (ES), so the trade-count check did not decide H10.a; the
+returns did. The calibration sample (June to December 2010) simply had
+fewer setups than later years.
+
+Per the plan decided in advance, H10 closes without touching the holdout.
+This tests one written reading of the transcript; it cannot rule out that
+TJR's discretion adds something, but nothing in a mechanical version of his
+stated rules earned money before or after costs over 14 years of ES and NQ.

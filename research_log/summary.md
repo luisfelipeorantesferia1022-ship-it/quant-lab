@@ -1,4 +1,4 @@
-# Research ledger: 39 entries, chain intact
+# Research ledger: 41 entries, chain intact
 
 | # | variant | phase | events | traded | net mean | t | DSR | zero-cost mean | verdict |
 |---|---|---|---|---|---|---|---|---|---|
@@ -41,3 +41,7 @@
 | 37 | H2.a.S | research | 1244 | 1244 | -0.461% | -2.37 | 0.008 | -0.311% | FAIL |
 | 38 | H2.b.S | research | 1244 | 119 | -0.024% | -1.62 | 0.121 | -0.022% | FAIL |
 | 39 | H2.c.S | research | 795 | 795 | -0.312% | -1.16 | 0.043 | -0.162% | FAIL |
+| 40 | H10.a | research | 130 | 130 | -0.399% | -2.64 | 0.001 | -0.171% | FAIL |
+| 41 | H10.b | research | 263 | 263 | -0.124% | -1.49 | 0.001 | -0.043% | FAIL |
+
+Rows 40 and 41 (H10, TJR/ICT setup on index futures) are scored in R per trade on micro contracts, with net mean shown as a percentage at 1% risk per trade (so -0.399% means -0.40 R). Each row carries the instrument with the lower DSR (NQ for both); ES also failed. See PREREGISTRATION_ICT.md.
