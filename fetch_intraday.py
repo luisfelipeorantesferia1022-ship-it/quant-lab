@@ -58,6 +58,25 @@ def holdout_allowed() -> bool:
     return False
 
 
+def with_retries(fn, what: str, tries: int = 5):
+    """Retry Databento server errors (5xx, timeouts) with backoff. Client errors
+    such as a bad key or bad request are not retried."""
+    import time
+    for attempt in range(1, tries + 1):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001
+            name = type(e).__name__
+            status = getattr(e, "http_status", None)
+            transient = name == "BentoServerError" or (isinstance(status, int) and status >= 500) \
+                or "timed out" in str(e).lower() or "timeout" in name.lower()
+            if not transient or attempt == tries:
+                raise
+            wait = 10 * attempt
+            print(f"  {what}: server error ({str(e)[:60]}), retry {attempt}/{tries - 1} in {wait}s")
+            time.sleep(wait)
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -90,8 +109,8 @@ def main() -> int:
     total_usd, total_bytes, per = 0.0, 0, {}
     for sym in SYMBOLS:
         q = dict(req, symbols=[sym])
-        usd = float(client.metadata.get_cost(**q))
-        size = int(client.metadata.get_billable_size(**q))
+        usd = float(with_retries(lambda: client.metadata.get_cost(**q), f"cost {sym}"))
+        size = int(with_retries(lambda: client.metadata.get_billable_size(**q), f"size {sym}"))
         per[sym] = (usd, size)
         total_usd += usd
         total_bytes += size
@@ -115,11 +134,24 @@ def main() -> int:
                 "end": end, "quoted_usd": round(total_usd, 2), "files": {}}
     for sym in SYMBOLS:
         path = OUT / f"{sym.replace('.', '_')}_{SCHEMA}_{tag}.dbn.zst"
+        part = path.with_name(path.name + ".part")
         if path.exists():
-            print(f"  {path.name} already exists, skipping")
+            print(f"  {path.name} already complete, skipping")
         else:
+            # Download to .part and rename only when finished, so an interrupted
+            # download can never be mistaken for a complete file.
             print(f"  downloading {sym} ...")
-            client.timeseries.get_range(**dict(req, symbols=[sym]), path=str(path))
+            if part.exists():
+                part.unlink()
+            # Not auto-retried: a download is billed, so a repeat should be a
+            # deliberate rerun. Completed files are skipped on the rerun.
+            try:
+                client.timeseries.get_range(**dict(req, symbols=[sym]), path=str(part))
+            except Exception as e:  # noqa: BLE001
+                print(f"\n  download of {sym} failed: {type(e).__name__}: {str(e)[:120]}")
+                print("  Completed files are kept. Check Data usage on Databento, then rerun the same command.")
+                return 4
+            part.replace(path)
         manifest["files"][path.name] = {"sha256": sha256(path), "bytes": path.stat().st_size}
     (OUT / f"manifest_{tag}.json").write_text(json.dumps(manifest, indent=1), encoding="utf-8")
     print(f"\nDone. Files and checksums in {OUT}")
