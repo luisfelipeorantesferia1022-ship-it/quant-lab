@@ -3,8 +3,11 @@ INGEST_SHARADAR: turn Sharadar bulk downloads into the lab's on-disk layout.
 
     py ingest_sharadar.py              reads data/sharadar/bulk/, writes data/sharadar/
 
-Input: the bulk files for TICKERS, ACTIONS, SP500, SEP, SFP and SF1, as
-downloaded (zip, gz or plain csv; the table name must appear in the file name).
+Input: the Full History bulk files for tickers, actions, sp500, stocks, funds
+and fundamentals, as downloaded (zip, gz or plain csv; the table name must
+appear in the file name). Older names SEP / SFP / SF1 are also accepted.
+The stocks file is close to 1 GB compressed, so this runs on your PC, not in
+the cloud workspace; expect several minutes.
 
 Output (same layout PriceStore already reads, so every tool works unchanged):
     data/sharadar/daily/<TICKER>.csv        Date, Open, High, Low, Close, Volume
@@ -60,22 +63,39 @@ def sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+ALIASES = {  # table -> names Sharadar has used for it (bulk page, older Nasdaq Data Link)
+    "TICKERS": ["tickers"], "ACTIONS": ["actions"], "SP500": ["sp500"],
+    "SEP": ["stocks", "sep"], "SFP": ["funds", "sfp"], "SF1": ["fundamentals", "sf1"],
+}
+
+
 def find(table: str) -> Path:
-    """The bulk file whose name contains the table name (SEP must not match
-    a file named for SFP, and SF1 must not match SF2/SF3)."""
+    """The bulk file for a table. Matches whole name tokens, so 'tickers' does
+    not match 'holdings_ticker' and 'fundamentals' does not match 'daily'.
+    If several match (5 Years / 10 Years / Full History), prefer 'full'."""
+    import re
     hits = []
     for p in BULK.iterdir() if BULK.exists() else []:
-        stem = p.name.upper().replace("-", "_").replace(".", "_")
-        tokens = set(stem.split("_"))
-        if table in tokens or stem.startswith(table + "_") or stem == table:
+        if p.name.lower() == "readme.txt":
+            continue
+        tokens = set(re.split(r"[^a-z0-9]+", p.name.lower()))
+        if any(a in tokens for a in ALIASES[table]):
             hits.append(p)
     if not hits:
-        raise SystemExit(f"No bulk file for {table} in {BULK}. Files there: "
-                         f"{[p.name for p in BULK.iterdir()] if BULK.exists() else 'folder missing'}")
+        raise SystemExit(f"No bulk file for {table} ({'/'.join(ALIASES[table])}) in {BULK}. "
+                         f"Files there: {[p.name for p in BULK.iterdir()] if BULK.exists() else 'folder missing'}")
     if len(hits) > 1:
-        hits.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-        print(f"   note: several files match {table}; using the newest, {hits[0].name}")
+        full = [p for p in hits if "full" in p.name.lower()]
+        hits = full or sorted(hits, key=lambda p: p.stat().st_size, reverse=True)
+        print(f"   note: several files match {table}; using {hits[0].name}")
     return hits[0]
+
+
+def require_columns(df: pd.DataFrame, table: str, cols: list[str]) -> None:
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise SystemExit(f"{table}: expected columns {missing} not found. Columns present: "
+                         f"{list(df.columns)}. Send this message to Claude.")
 
 
 def open_csv(p: Path):
@@ -106,7 +126,9 @@ def main() -> None:
 
     # ------------------------------------------------------------- SP500
     print("[1/6] S&P 500 membership ...")
-    sp = read_table("SP500", parse_dates=["date"])
+    sp = read_table("SP500")
+    require_columns(sp, "sp500", ["date", "action", "ticker"])
+    sp["date"] = pd.to_datetime(sp["date"])
     print(f"      actions seen: {sp['action'].value_counts().to_dict()}")
     current = sorted(set(sp.loc[sp["action"].str.lower() == "current", "ticker"]))
     ch = sp[sp["action"].str.lower().isin(["added", "removed"])]
@@ -125,6 +147,7 @@ def main() -> None:
     # ----------------------------------------------------------- TICKERS
     print("[2/6] Tickers ...")
     tk = read_table("TICKERS")
+    require_columns(tk, "tickers", ["ticker", "isdelisted", "name", "sector", "lastpricedate"])
     if "table" in tk.columns:
         tk = tk[tk["table"].isin(["SEP", "SFP", "SF1"])]
     tk = tk.drop_duplicates(subset=["ticker"], keep="first")
@@ -139,7 +162,9 @@ def main() -> None:
 
     # ----------------------------------------------------------- ACTIONS
     print("[3/6] Corporate actions ...")
-    ac = read_table("ACTIONS", parse_dates=["date"])
+    ac = read_table("ACTIONS")
+    require_columns(ac, "actions", ["date", "action", "ticker"])
+    ac["date"] = pd.to_datetime(ac["date"])
     ac = ac[ac["ticker"].isin(universe | set(ETFS)) | ac.get("contraticker", pd.Series(dtype=str)).isin(universe)]
     ac.to_csv(META / "actions.csv", index=False)
     print(f"      {len(ac)} rows for the universe; types: "
@@ -152,6 +177,7 @@ def main() -> None:
         with open_csv(inputs[table]) as fh:
             for chunk in pd.read_csv(fh, chunksize=2_000_000):
                 chunk.columns = [c.lower() for c in chunk.columns]
+                require_columns(chunk, table, cols)
                 chunk = chunk[chunk["ticker"].isin(wanted)][cols]
                 for t, g in chunk.groupby("ticker"):
                     buf.setdefault(t, []).append(g)
@@ -181,6 +207,7 @@ def main() -> None:
     with open_csv(inputs["SF1"]) as fh:
         for chunk in pd.read_csv(fh, chunksize=500_000, low_memory=False):
             chunk.columns = [c.lower() for c in chunk.columns]
+            require_columns(chunk, "fundamentals", ["ticker", "dimension", "datekey", "gp", "assets"])
             chunk = chunk[(chunk["dimension"] == "ART") & chunk["ticker"].isin(universe)]
             rows.append(chunk[[c for c in SF1_KEEP if c in chunk.columns]])
     sf1 = pd.concat(rows)
