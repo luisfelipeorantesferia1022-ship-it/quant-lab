@@ -1,5 +1,14 @@
 # Pre-registration, batch 2: slow strategies on survivorship-free data
 
+**Status: CLOSED 2026-10-09.** All 7 variants failed the gate (ledger rows 25 to
+31). Closest: H6.a low volatility, beta-hedged, +0.37% a month per position
+after costs, clustered t 2.41, portfolio Sharpe 0.55 a year against a hurdle
+of 0.47, DSR 0.637 (needs 0.95). Momentum (H5) and gross profitability (H8)
+were at or below zero after hedging; ETF trend (H7) lowered volatility and
+drawdowns but gave up return against buy-and-hold; sector rotation (H9) was
+negative. No hypothesis reaches the holdout, which remains unseen. Per the
+section "What a pass means here", the program closes: no batch 3.
+
 **Registered 2026-10-06, before any Sharadar data was purchased or downloaded.**
 Machine-readable specs: `config/preregistration.json` (H5 to H9). The trial
 ledger refuses any variant whose parameters differ from it.

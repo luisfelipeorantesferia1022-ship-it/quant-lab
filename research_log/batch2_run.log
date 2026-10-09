@@ -1,0 +1,380 @@
+
+##############################################################################
+# H5.a
+##############################################################################
+   universe: 1137 member tickers, 188 with no price file (3.1% of member-days lost)
+   e.g. missing: AAMRQ, ACKHQ, AFS.A, AGC1, AHM1, AIT, AL1, AMP1, AN1, ANV1
+   10907 position-months over 227 months; 36 names with performance-related delistings
+   portfolio (last_price): 227 months, mean -0.249%/mo, Sharpe -0.26/yr, hurdle SR0 0.46/yr over 25 trials, DSR 0.001
+   portfolio (shumway_minus30): 227 months, mean -0.249%/mo, Sharpe -0.26/yr, hurdle SR0 0.46/yr over 25 trials, DSR 0.001
+==============================================================================
+ H5.a  delisting policy: last_price  ->  FAIL
+==============================================================================
+   events 10907, traded 10907, week clusters 227, ESS 359.7
+   per traded event               mean       t
+   gross (unhedged)           +0.7749%   +2.08
+   always-long same size      +0.7749%   +2.08
+   hedged, zero cost          -0.1698%   -0.81
+   hedged, NET of costs       -0.2221%   -1.06   <- scored
+   avg round-trip cost 0.0523%
+   hurdle SR0 0.0495 over 25 trials; best path SR -0.0261
+   DSR net 0.001   (zero cost 0.095)
+   top contributor NVDA = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.002221  > 0
+     [ ] clustered t (net)              -1.057  >= 2.0
+     [ ] DSR (portfolio, B1)            0.0006  >= 0.95
+     [x] ESS                             359.7  >= 30
+     [x] traded events                   10907  >= 100
+     [x] top ticker share             0.009589  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H5.a  delisting policy: shumway_minus30  ->  FAIL
+==============================================================================
+   events 10907, traded 10907, week clusters 227, ESS 359.7
+   per traded event               mean       t
+   gross (unhedged)           +0.7749%   +2.08
+   always-long same size      +0.7749%   +2.08
+   hedged, zero cost          -0.1698%   -0.81
+   hedged, NET of costs       -0.2221%   -1.06   <- scored
+   avg round-trip cost 0.0523%
+   hurdle SR0 0.0495 over 25 trials; best path SR -0.0261
+   DSR net 0.001   (zero cost 0.095)
+   top contributor NVDA = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.002221  > 0
+     [ ] clustered t (net)              -1.057  >= 2.0
+     [ ] DSR (portfolio, B1)            0.0006  >= 0.95
+     [x] ESS                             359.7  >= 30
+     [x] traded events                   10907  >= 100
+     [x] top ticker share             0.009589  <= 0.25
+     [x] pre-registered                   True  True
+
+   H5.a: FAIL (must pass under every case: last_price, shumway_minus30; scored on the worse, last_price)
+
+##############################################################################
+# H5.b
+##############################################################################
+   universe: 1137 member tickers, 188 with no price file (3.1% of member-days lost)
+   e.g. missing: AAMRQ, ACKHQ, AFS.A, AGC1, AHM1, AIT, AL1, AMP1, AN1, ANV1
+   21821 position-months over 227 months; 36 names with performance-related delistings
+   portfolio (last_price): 227 months, mean -0.068%/mo, Sharpe -0.06/yr, hurdle SR0 0.46/yr over 26 trials, DSR 0.010
+   portfolio (shumway_minus30): 227 months, mean -0.068%/mo, Sharpe -0.06/yr, hurdle SR0 0.46/yr over 26 trials, DSR 0.010
+==============================================================================
+ H5.b  delisting policy: last_price  ->  FAIL
+==============================================================================
+   events 21821, traded 21821, week clusters 227, ESS 366.4
+   per traded event               mean       t
+   gross (unhedged)           +0.0092%   +0.04
+   always-long same size      +0.7655%   +1.71
+   hedged, zero cost          +0.0099%   +0.04
+   hedged, NET of costs       -0.0396%   -0.17   <- scored
+   avg round-trip cost 0.0495%
+   hurdle SR0 0.0495 over 26 trials; best path SR -0.0039
+   DSR net 0.010   (zero cost 0.177)
+   top contributor ETFC = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0003963  > 0
+     [ ] clustered t (net)              -0.171  >= 2.0
+     [ ] DSR (portfolio, B1)           0.01018  >= 0.95
+     [x] ESS                             366.4  >= 30
+     [x] traded events                   21821  >= 100
+     [x] top ticker share              0.00722  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H5.b  delisting policy: shumway_minus30  ->  FAIL
+==============================================================================
+   events 21821, traded 21821, week clusters 227, ESS 366.4
+   per traded event               mean       t
+   gross (unhedged)           +0.0092%   +0.04
+   always-long same size      +0.7655%   +1.71
+   hedged, zero cost          +0.0099%   +0.04
+   hedged, NET of costs       -0.0396%   -0.17   <- scored
+   avg round-trip cost 0.0495%
+   hurdle SR0 0.0495 over 26 trials; best path SR -0.0039
+   DSR net 0.010   (zero cost 0.177)
+   top contributor ETFC = 1% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0003962  > 0
+     [ ] clustered t (net)              -0.171  >= 2.0
+     [ ] DSR (portfolio, B1)           0.01018  >= 0.95
+     [x] ESS                             366.4  >= 30
+     [x] traded events                   21821  >= 100
+     [x] top ticker share              0.00722  <= 0.25
+     [x] pre-registered                   True  True
+
+   H5.b: FAIL (must pass under every case: last_price, shumway_minus30; scored on the worse, last_price)
+
+##############################################################################
+# H6.a
+##############################################################################
+   universe: 1137 member tickers, 188 with no price file (3.1% of member-days lost)
+   e.g. missing: AAMRQ, ACKHQ, AFS.A, AGC1, AHM1, AIT, AL1, AMP1, AN1, ANV1
+   10915 position-months over 227 months; 36 names with performance-related delistings
+   portfolio (last_price): 227 months, mean +0.361%/mo, Sharpe 0.55/yr, hurdle SR0 0.47/yr over 27 trials, DSR 0.637
+   portfolio (shumway_minus30): 227 months, mean +0.361%/mo, Sharpe 0.55/yr, hurdle SR0 0.47/yr over 27 trials, DSR 0.637
+==============================================================================
+ H6.a  delisting policy: last_price  ->  FAIL
+==============================================================================
+   events 10915, traded 10915, week clusters 227, ESS 359.7
+   per traded event               mean       t
+   gross (unhedged)           +0.8944%   +3.64
+   always-long same size      +0.8944%   +3.64
+   hedged, zero cost          +0.3846%   +2.53
+   hedged, NET of costs       +0.3664%   +2.41   <- scored
+   avg round-trip cost 0.0181%
+   hurdle SR0 0.0702 over 27 trials; best path SR 0.0770
+   DSR net 0.637   (zero cost 0.579)
+   top contributor MO = 2% of |net P&L|
+   gate:
+     [x] net mean > 0                 0.003664  > 0
+     [x] clustered t (net)                2.41  >= 2.0
+     [ ] DSR (portfolio, B1)            0.6368  >= 0.95
+     [x] ESS                             359.7  >= 30
+     [x] traded events                   10915  >= 100
+     [x] top ticker share              0.01876  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H6.a  delisting policy: shumway_minus30  ->  FAIL
+==============================================================================
+   events 10915, traded 10915, week clusters 227, ESS 359.7
+   per traded event               mean       t
+   gross (unhedged)           +0.8944%   +3.64
+   always-long same size      +0.8944%   +3.64
+   hedged, zero cost          +0.3846%   +2.53
+   hedged, NET of costs       +0.3664%   +2.41   <- scored
+   avg round-trip cost 0.0181%
+   hurdle SR0 0.0702 over 27 trials; best path SR 0.0770
+   DSR net 0.637   (zero cost 0.579)
+   top contributor MO = 2% of |net P&L|
+   gate:
+     [x] net mean > 0                 0.003664  > 0
+     [x] clustered t (net)                2.41  >= 2.0
+     [ ] DSR (portfolio, B1)            0.6368  >= 0.95
+     [x] ESS                             359.7  >= 30
+     [x] traded events                   10915  >= 100
+     [x] top ticker share              0.01876  <= 0.25
+     [x] pre-registered                   True  True
+
+   H6.a: FAIL (must pass under every case: last_price, shumway_minus30; scored on the worse, last_price)
+
+##############################################################################
+# H8.a
+##############################################################################
+   universe: 1137 member tickers, 188 with no price file (3.1% of member-days lost)
+   e.g. missing: AAMRQ, ACKHQ, AFS.A, AGC1, AHM1, AIT, AL1, AMP1, AN1, ANV1
+   9353 position-months over 227 months; 36 names with performance-related delistings
+   portfolio (last_price): 227 months, mean -0.008%/mo, Sharpe -0.01/yr, hurdle SR0 0.47/yr over 28 trials, DSR 0.018
+   portfolio (shumway_minus30): 227 months, mean -0.008%/mo, Sharpe -0.01/yr, hurdle SR0 0.47/yr over 28 trials, DSR 0.018
+==============================================================================
+ H8.a  delisting policy: last_price  ->  FAIL
+==============================================================================
+   events 9353, traded 9353, week clusters 227, ESS 357.4
+   per traded event               mean       t
+   gross (unhedged)           +0.9662%   +2.67
+   always-long same size      +0.9662%   +2.67
+   hedged, zero cost          -0.0040%   -0.03
+   hedged, NET of costs       -0.0122%   -0.10   <- scored
+   avg round-trip cost 0.0082%
+   hurdle SR0 0.0606 over 28 trials; best path SR -0.0016
+   DSR net 0.018   (zero cost 0.124)
+   top contributor AZO = 3% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0001223  > 0
+     [ ] clustered t (net)            -0.09538  >= 2.0
+     [ ] DSR (portfolio, B1)            0.0177  >= 0.95
+     [x] ESS                             357.4  >= 30
+     [x] traded events                    9353  >= 100
+     [x] top ticker share              0.03016  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H8.a  delisting policy: shumway_minus30  ->  FAIL
+==============================================================================
+   events 9353, traded 9353, week clusters 227, ESS 357.4
+   per traded event               mean       t
+   gross (unhedged)           +0.9662%   +2.67
+   always-long same size      +0.9662%   +2.67
+   hedged, zero cost          -0.0040%   -0.03
+   hedged, NET of costs       -0.0122%   -0.10   <- scored
+   avg round-trip cost 0.0082%
+   hurdle SR0 0.0606 over 28 trials; best path SR -0.0016
+   DSR net 0.018   (zero cost 0.124)
+   top contributor AZO = 3% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0001223  > 0
+     [ ] clustered t (net)            -0.09538  >= 2.0
+     [ ] DSR (portfolio, B1)            0.0177  >= 0.95
+     [x] ESS                             357.4  >= 30
+     [x] traded events                    9353  >= 100
+     [x] top ticker share              0.03016  <= 0.25
+     [x] pre-registered                   True  True
+
+   H8.a: FAIL (must pass under every case: last_price, shumway_minus30; scored on the worse, last_price)
+
+##############################################################################
+# H7.a
+##############################################################################
+   ETF source: yahoo
+   1474 ETF-months stepped aside, out of 5322 ETF-months
+   [diagnostic] trend     ann +4.48%  vol 5.34%  Sharpe 0.85  max DD -10.1%
+   [diagnostic] buy&hold  ann +5.62%  vol 6.90%  Sharpe 0.83  max DD -13.9%
+   ETF source: sharadar_sfp
+   1475 ETF-months stepped aside, out of 5322 ETF-months
+   [diagnostic] trend     ann +4.47%  vol 5.32%  Sharpe 0.85  max DD -10.1%
+   [diagnostic] buy&hold  ann +5.62%  vol 6.89%  Sharpe 0.83  max DD -13.9%
+   portfolio (yahoo): 227 months, mean -0.102%/mo, Sharpe -0.40/yr, hurdle SR0 0.47/yr over 29 trials, DSR 0.000
+   portfolio (sharadar_sfp): 227 months, mean -0.103%/mo, Sharpe -0.40/yr, hurdle SR0 0.47/yr over 29 trials, DSR 0.000
+==============================================================================
+ H7.a  delisting policy: yahoo  ->  FAIL
+==============================================================================
+   events 1474, traded 1474, week clusters 208, ESS 236.9
+   per traded event               mean       t
+   gross (unhedged)           -0.3596%   -1.68
+   always-long same size      +0.3596%   +1.68
+   hedged, zero cost          -0.3596%   -1.68
+   hedged, NET of costs       -0.3700%   -1.73   <- scored
+   avg round-trip cost 0.0161%
+   hurdle SR0 0.0816 over 29 trials; best path SR -0.1206
+   DSR net 0.000   (zero cost 0.002)
+   top contributor XLV = 7% of |net P&L|
+   gate:
+     [ ] net mean > 0                  -0.0037  > 0
+     [ ] clustered t (net)              -1.729  >= 2.0
+     [ ] DSR (portfolio, B1)         0.0001093  >= 0.95
+     [x] ESS                             236.9  >= 30
+     [x] traded events                    1474  >= 100
+     [x] top ticker share              0.07233  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H7.a  delisting policy: sharadar_sfp  ->  FAIL
+==============================================================================
+   events 1475, traded 1475, week clusters 208, ESS 237.1
+   per traded event               mean       t
+   gross (unhedged)           -0.3626%   -1.70
+   always-long same size      +0.3626%   +1.70
+   hedged, zero cost          -0.3626%   -1.70
+   hedged, NET of costs       -0.3729%   -1.75   <- scored
+   avg round-trip cost 0.0160%
+   hurdle SR0 0.0820 over 29 trials; best path SR -0.1215
+   DSR net 0.000   (zero cost 0.002)
+   top contributor XLV = 7% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.003729  > 0
+     [ ] clustered t (net)              -1.747  >= 2.0
+     [ ] DSR (portfolio, B1)         0.0001013  >= 0.95
+     [x] ESS                             237.1  >= 30
+     [x] traded events                    1475  >= 100
+     [x] top ticker share              0.07375  <= 0.25
+     [x] pre-registered                   True  True
+
+   H7.a: FAIL (must pass under every case: yahoo, sharadar_sfp; scored on the worse, sharadar_sfp)
+
+##############################################################################
+# H7.b
+##############################################################################
+   ETF source: yahoo
+   1581 ETF-months stepped aside, out of 5322 ETF-months
+   [diagnostic] trend     ann +4.68%  vol 4.88%  Sharpe 0.96  max DD -7.0%
+   [diagnostic] buy&hold  ann +5.62%  vol 6.90%  Sharpe 0.83  max DD -13.9%
+   ETF source: sharadar_sfp
+   1579 ETF-months stepped aside, out of 5322 ETF-months
+   [diagnostic] trend     ann +4.67%  vol 4.87%  Sharpe 0.96  max DD -7.0%
+   [diagnostic] buy&hold  ann +5.62%  vol 6.89%  Sharpe 0.83  max DD -13.9%
+   portfolio (yahoo): 227 months, mean -0.090%/mo, Sharpe -0.28/yr, hurdle SR0 0.48/yr over 30 trials, DSR 0.001
+   portfolio (sharadar_sfp): 227 months, mean -0.091%/mo, Sharpe -0.28/yr, hurdle SR0 0.48/yr over 30 trials, DSR 0.001
+==============================================================================
+ H7.b  delisting policy: yahoo  ->  FAIL
+==============================================================================
+   events 1581, traded 1581, week clusters 213, ESS 243.0
+   per traded event               mean       t
+   gross (unhedged)           -0.2862%   -1.12
+   always-long same size      +0.2862%   +1.12
+   hedged, zero cost          -0.2862%   -1.12
+   hedged, NET of costs       -0.3015%   -1.18   <- scored
+   avg round-trip cost 0.0228%
+   hurdle SR0 0.0810 over 30 trials; best path SR -0.0919
+   DSR net 0.001   (zero cost 0.006)
+   top contributor XLP = 9% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.003015  > 0
+     [ ] clustered t (net)              -1.182  >= 2.0
+     [ ] DSR (portfolio, B1)          0.001322  >= 0.95
+     [x] ESS                               243  >= 30
+     [x] traded events                    1581  >= 100
+     [x] top ticker share              0.08868  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H7.b  delisting policy: sharadar_sfp  ->  FAIL
+==============================================================================
+   events 1579, traded 1579, week clusters 213, ESS 243.0
+   per traded event               mean       t
+   gross (unhedged)           -0.2893%   -1.14
+   always-long same size      +0.2893%   +1.14
+   hedged, zero cost          -0.2893%   -1.14
+   hedged, NET of costs       -0.3046%   -1.20   <- scored
+   avg round-trip cost 0.0229%
+   hurdle SR0 0.0812 over 30 trials; best path SR -0.0928
+   DSR net 0.001   (zero cost 0.006)
+   top contributor XLP = 9% of |net P&L|
+   gate:
+     [ ] net mean > 0                -0.003046  > 0
+     [ ] clustered t (net)              -1.197  >= 2.0
+     [ ] DSR (portfolio, B1)          0.001275  >= 0.95
+     [x] ESS                               243  >= 30
+     [x] traded events                    1579  >= 100
+     [x] top ticker share              0.08818  <= 0.25
+     [x] pre-registered                   True  True
+
+   H7.b: FAIL (must pass under every case: yahoo, sharadar_sfp; scored on the worse, sharadar_sfp)
+
+##############################################################################
+# H9.a
+##############################################################################
+   ETF source yahoo: 681 sector-months
+   ETF source sharadar_sfp: 681 sector-months
+   portfolio (yahoo): 227 months, mean -0.079%/mo, Sharpe -0.13/yr, hurdle SR0 0.48/yr over 31 trials, DSR 0.004
+   portfolio (sharadar_sfp): 227 months, mean -0.076%/mo, Sharpe -0.12/yr, hurdle SR0 0.48/yr over 31 trials, DSR 0.004
+==============================================================================
+ H9.a  delisting policy: yahoo  ->  FAIL
+==============================================================================
+   events 681, traded 681, week clusters 227, ESS 224.2
+   per traded event               mean       t
+   gross (unhedged)           +0.8799%   +2.87
+   always-long same size      +0.8799%   +2.87
+   hedged, zero cost          -0.0552%   -0.39
+   hedged, NET of costs       -0.0788%   -0.55   <- scored
+   avg round-trip cost 0.0236%
+   hurdle SR0 0.0759 over 31 trials; best path SR -0.0220
+   DSR net 0.004   (zero cost 0.087)
+   top contributor XLU = 37% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0007879  > 0
+     [ ] clustered t (net)             -0.5519  >= 2.0
+     [ ] DSR (portfolio, B1)          0.004139  >= 0.95
+     [x] ESS                             224.2  >= 30
+     [x] traded events                     681  >= 100
+     [ ] top ticker share               0.3675  <= 0.25
+     [x] pre-registered                   True  True
+==============================================================================
+ H9.a  delisting policy: sharadar_sfp  ->  FAIL
+==============================================================================
+   events 681, traded 681, week clusters 227, ESS 224.2
+   per traded event               mean       t
+   gross (unhedged)           +0.8823%   +2.88
+   always-long same size      +0.8823%   +2.88
+   hedged, zero cost          -0.0527%   -0.37
+   hedged, NET of costs       -0.0762%   -0.54   <- scored
+   avg round-trip cost 0.0236%
+   hurdle SR0 0.0759 over 31 trials; best path SR -0.0213
+   DSR net 0.004   (zero cost 0.089)
+   top contributor XLU = 36% of |net P&L|
+   gate:
+     [ ] net mean > 0               -0.0007623  > 0
+     [ ] clustered t (net)             -0.5356  >= 2.0
+     [ ] DSR (portfolio, B1)          0.004333  >= 0.95
+     [x] ESS                             224.2  >= 30
+     [x] traded events                     681  >= 100
+     [ ] top ticker share               0.3579  <= 0.25
+     [x] pre-registered                   True  True
+
+   H9.a: FAIL (must pass under every case: yahoo, sharadar_sfp; scored on the worse, yahoo)

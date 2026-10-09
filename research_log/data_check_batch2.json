@@ -1,0 +1,85 @@
+{
+ "D1_coverage": {
+  "value": 0.9999541931773652,
+  "threshold": 0.97,
+  "pass": true
+ },
+ "D2_failures_present": {
+  "tail_ok_share": 1.0,
+  "n_delisted": 326,
+  "lehman": [
+   "LEHMQ",
+   0.08
+  ],
+  "washington_mutual": [
+   "WAMUQ",
+   0.06
+  ],
+  "threshold": 0.9,
+  "pass": true
+ },
+ "D3_yahoo_agreement": {
+  "median_corr": 0.9999835667475044,
+  "n": 607,
+  "p05": 0.9980838386403054,
+  "threshold": 0.99,
+  "pass": true
+ },
+ "D4_hygiene": {
+  "rows": 5373496,
+  "duplicates": 0,
+  "nonpositive": 0,
+  "moves_over_50pct": 298,
+  "share": 5.545737821336426e-05,
+  "pass": true
+ },
+ "D5_membership": {
+  "share_days_480_510": 1.0,
+  "min": 499,
+  "max": 507,
+  "threshold": 0.99,
+  "pass": true
+ },
+ "D6_etfs": {
+  "corr": {
+   "SPY": 0.9999996120699735,
+   "QQQ": 0.9998213480703012,
+   "IWM": 0.999448082106504,
+   "DIA": 0.9993952915328665,
+   "XLB": 0.9923789270220816,
+   "XLE": 0.9974825315218342,
+   "XLF": 0.999376381934204,
+   "XLI": 0.9966351036548994,
+   "XLK": 0.9974780712584228,
+   "XLP": 0.984925457773718,
+   "XLU": 0.9978371346173142,
+   "XLV": 0.9838450235704556,
+   "XLY": 0.9970211145851325,
+   "XLRE": 0.9998700981750931,
+   "XLC": 0.9999998212395882,
+   "TLT": 0.9987955213056123,
+   "IEF": 0.9995728667546746,
+   "GLD": 0.9996791545712846,
+   "SLV": 0.9993388162910004,
+   "EFA": 0.9981672495403336,
+   "EEM": 0.9998473239127267,
+   "VNQ": 0.9995804301607412,
+   "HYG": 0.9972497199321392,
+   "LQD": 0.9985723453026318,
+   "USO": 0.9998427185247843
+  },
+  "min": 0.9838450235704556,
+  "threshold": 0.999,
+  "pass": false
+ },
+ "F1_fundamentals": {
+  "value": 0.9941981568225001,
+  "threshold": 0.9,
+  "pass": true
+ },
+ "PASS": false,
+ "PASS_STOCKS": true,
+ "ETF_RULE": "D6 failed: ETF hypotheses must pass on both ETF sources (B2)",
+ "fingerprint": "3f70d8570b112ae2",
+ "at": "2026-10-09T05:34:20+00:00"
+}
