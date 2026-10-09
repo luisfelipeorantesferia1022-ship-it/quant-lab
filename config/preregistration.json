@@ -608,10 +608,243 @@
      }
     }
    }
+  },
+  "H10": {
+   "title": "TJR Smart Money Concepts setup (sweep, 5m BOS/IFVG, 5m FVG, equilibrium, 1m trigger), NQ and ES 1-minute",
+   "variants": {
+    "H10.a": {
+     "params": {
+      "doc": "PREREGISTRATION_ICT.md",
+      "instruments": [
+       "NQ",
+       "ES"
+      ],
+      "must_pass_all_instruments": true,
+      "score_on": "worse_dsr",
+      "data": "databento_glbx_ohlcv1m_v0",
+      "contract_rule": "prev_day_volume_leader_unadjusted",
+      "calibration": [
+       "2010-06-07",
+       "2010-12-31"
+      ],
+      "research": [
+       "2011-01-03",
+       "2024-12-31"
+      ],
+      "holdout": [
+       "2025-01-01",
+       "2026-09-30"
+      ],
+      "tz": "America/New_York",
+      "skip_early_close_days": true,
+      "tick": 0.25,
+      "levels": {
+       "pdh_pdl": "prev_trading_day_18:00-17:00",
+       "asia": "20:00-23:59",
+       "london": "02:00-04:59",
+       "h1_swings": {
+        "lookback_trading_days": 5,
+        "through": "09:00",
+        "bars_each_side": 3
+       },
+       "intact_breach_ticks": 1
+      },
+      "swing_bars_each_side": 2,
+      "fvg_min_gap": {
+       "ticks": 1,
+       "atr_mult": 0.1,
+       "atr_window": 14
+      },
+      "sweep": {
+       "window_start": "09:30",
+       "last_bar_start": "10:55",
+       "breach_ticks": 1,
+       "close_back_max_bars_5m": 3
+      },
+      "confirm_5m": {
+       "routes": [
+        "bos",
+        "ifvg"
+       ],
+       "max_minutes_after_sweep": 60,
+       "structure_lookback_minutes": 240
+      },
+      "continuation_fvg_5m": {
+       "max_minutes_after_confirm": 30
+      },
+      "equilibrium": {
+       "level": "fvg_midpoint",
+       "max_minutes": 60
+      },
+      "entry_deadline": "11:30",
+      "flat_at": "15:55",
+      "max_trades_per_instrument_per_day": 1,
+      "target": {
+       "type": "nearest_intact_htf_level",
+       "min_r": 1.0,
+       "no_level": "skip",
+       "fill": "trade_through_1_tick"
+      },
+      "same_bar_stop_and_target": "stop_first",
+      "costs": {
+       "contracts": "micro",
+       "point_value": {
+        "NQ": 2.0,
+        "ES": 5.0
+       },
+       "commission_rt_usd": 1.5,
+       "slippage_ticks_market_fill": 1,
+       "slippage_ticks_limit_fill": 0
+      },
+      "sensitivities": [
+       "emini_costs_6usd_rt",
+       "slippage_2_ticks",
+       "zero_cost"
+      ],
+      "scoring": "net_R_per_trade",
+      "event_mapping": {
+       "ret": "0.01*gross_R",
+       "cost": "0.01*cost_R",
+       "bench": 0,
+       "group": "calendar_month"
+      },
+      "placebo_seed": 20261009,
+      "mode": "rule",
+      "entry": "1m_trigger_market",
+      "trigger_1m": {
+       "routes": [
+        "bos",
+        "ifvg"
+       ],
+       "max_minutes_after_eq": 30,
+       "structure_lookback_before_T0_minutes": 30
+      },
+      "stop": {
+       "ref": "pullback_low",
+       "offset_ticks": 1,
+       "min_ticks": 4
+      }
+     },
+     "registered_at": "2026-10-09"
+    },
+    "H10.b": {
+     "params": {
+      "doc": "PREREGISTRATION_ICT.md",
+      "instruments": [
+       "NQ",
+       "ES"
+      ],
+      "must_pass_all_instruments": true,
+      "score_on": "worse_dsr",
+      "data": "databento_glbx_ohlcv1m_v0",
+      "contract_rule": "prev_day_volume_leader_unadjusted",
+      "calibration": [
+       "2010-06-07",
+       "2010-12-31"
+      ],
+      "research": [
+       "2011-01-03",
+       "2024-12-31"
+      ],
+      "holdout": [
+       "2025-01-01",
+       "2026-09-30"
+      ],
+      "tz": "America/New_York",
+      "skip_early_close_days": true,
+      "tick": 0.25,
+      "levels": {
+       "pdh_pdl": "prev_trading_day_18:00-17:00",
+       "asia": "20:00-23:59",
+       "london": "02:00-04:59",
+       "h1_swings": {
+        "lookback_trading_days": 5,
+        "through": "09:00",
+        "bars_each_side": 3
+       },
+       "intact_breach_ticks": 1
+      },
+      "swing_bars_each_side": 2,
+      "fvg_min_gap": {
+       "ticks": 1,
+       "atr_mult": 0.1,
+       "atr_window": 14
+      },
+      "sweep": {
+       "window_start": "09:30",
+       "last_bar_start": "10:55",
+       "breach_ticks": 1,
+       "close_back_max_bars_5m": 3
+      },
+      "confirm_5m": {
+       "routes": [
+        "bos",
+        "ifvg"
+       ],
+       "max_minutes_after_sweep": 60,
+       "structure_lookback_minutes": 240
+      },
+      "continuation_fvg_5m": {
+       "max_minutes_after_confirm": 30
+      },
+      "equilibrium": {
+       "level": "fvg_midpoint",
+       "max_minutes": 60
+      },
+      "entry_deadline": "11:30",
+      "flat_at": "15:55",
+      "max_trades_per_instrument_per_day": 1,
+      "target": {
+       "type": "nearest_intact_htf_level",
+       "min_r": 1.0,
+       "no_level": "skip",
+       "fill": "trade_through_1_tick"
+      },
+      "same_bar_stop_and_target": "stop_first",
+      "costs": {
+       "contracts": "micro",
+       "point_value": {
+        "NQ": 2.0,
+        "ES": 5.0
+       },
+       "commission_rt_usd": 1.5,
+       "slippage_ticks_market_fill": 1,
+       "slippage_ticks_limit_fill": 0
+      },
+      "sensitivities": [
+       "emini_costs_6usd_rt",
+       "slippage_2_ticks",
+       "zero_cost"
+      ],
+      "scoring": "net_R_per_trade",
+      "event_mapping": {
+       "ret": "0.01*gross_R",
+       "cost": "0.01*cost_R",
+       "bench": 0,
+       "group": "calendar_month"
+      },
+      "placebo_seed": 20261009,
+      "mode": "rule",
+      "entry": "5m_equilibrium_limit",
+      "limit": {
+       "price": "fvg_midpoint",
+       "max_minutes": 60,
+       "fill": "trade_through_1_tick"
+      },
+      "stop": {
+       "ref": "sweep_extreme",
+       "offset_ticks": 1
+      }
+     },
+     "registered_at": "2026-10-09"
+    }
+   }
   }
  },
  "batch2_registered_at": "2026-10-06",
  "batch2_trial_budget": 7,
  "b3_registered_at": "2026-10-09",
- "b3_trial_budget": 8
+ "b3_trial_budget": 8,
+ "ict_registered_at": "2026-10-09",
+ "ict_trial_budget": 2
 }
