@@ -117,6 +117,13 @@ def read_table(table: str, **kw) -> pd.DataFrame:
 
 
 def main() -> None:
+    import argparse
+    global BULK
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bulk", help="folder holding the bulk files (default data/sharadar/bulk)")
+    a = ap.parse_args()
+    if a.bulk:
+        BULK = Path(a.bulk)
     DAILY.mkdir(parents=True, exist_ok=True)
     META.mkdir(parents=True, exist_ok=True)
     inputs = {t: find(t) for t in ("TICKERS", "ACTIONS", "SP500", "SEP", "SFP", "SF1")}
@@ -139,6 +146,20 @@ def main() -> None:
     })
     membership = reconstruct_membership(current, changes, since="1957-01-01")
     membership.to_csv(META / "sp500_membership.csv", index=False)
+    hist = sp[sp["action"].str.lower() == "historical"]
+    if len(hist):
+        # Cross-check: the table also lists members on past dates ('historical').
+        from quantsys.research.universe import members_on
+        dates = sorted(hist["date"].unique())
+        sample = dates[:: max(1, len(dates) // 40)]
+        agree = []
+        for d in sample:
+            listed = set(hist.loc[hist["date"] == d, "ticker"])
+            rebuilt = members_on(membership, d)
+            agree.append(len(listed & rebuilt) / max(len(listed | rebuilt), 1))
+        print(f"      cross-check vs {len(dates)} 'historical' snapshot dates "
+              f"({pd.Timestamp(dates[0]).date()}..{pd.Timestamp(dates[-1]).date()}): "
+              f"median overlap {np.median(agree):.1%}, worst {min(agree):.1%}")
     relevant = membership[membership["end"].isna() | (membership["end"] >= SINCE)]
     universe = set(relevant["ticker"])
     print(f"      {len(current)} current members, {len(changes)} changes, "
@@ -207,6 +228,11 @@ def main() -> None:
     with open_csv(inputs["SF1"]) as fh:
         for chunk in pd.read_csv(fh, chunksize=500_000, low_memory=False):
             chunk.columns = [c.lower() for c in chunk.columns]
+            if "datekey" not in chunk.columns and "date" in chunk.columns:
+                # The bulk file names the SEC filing date 'date'; older Nasdaq Data
+                # Link docs call it 'datekey'. Same field (AAPL's quarter ending
+                # 1993-12-31 carries 1994-01-26, its filing date).
+                chunk = chunk.rename(columns={"date": "datekey"})
             require_columns(chunk, "fundamentals", ["ticker", "dimension", "datekey", "gp", "assets"])
             chunk = chunk[(chunk["dimension"] == "ART") & chunk["ticker"].isin(universe)]
             rows.append(chunk[[c for c in SF1_KEEP if c in chunk.columns]])
