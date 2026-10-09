@@ -62,7 +62,15 @@ def registered_params(variant: str) -> dict:
     return reg["params"]
 
 
-def make_context(phase: str = "research", dry_run: bool = False, seed: int = 0) -> Context:
+def make_context(phase: str = "research", dry_run: bool = False, seed: int = 0,
+                 data: str = "yahoo") -> Context:
+    if not dry_run and data == "sharadar":
+        # Amendment B3: batch 1 variants re-run on Sharadar, gated by the
+        # batch 2 data check exactly like the batch 2 stock tests.
+        sys.path.insert(0, str(ROOT))
+        from data_check import SHARADAR, require_pass
+        require_pass()
+        return Context(PriceStore(phase, data_dir=SHARADAR), TrialLedger(), False, phase)
     if not dry_run:
         store = PriceStore(phase)
         if not store.available():

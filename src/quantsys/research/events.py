@@ -17,7 +17,8 @@ from quantsys.labeling import add_vertical_barrier, get_bins, get_events
 
 def label_events(close: pd.Series, t_events: pd.DatetimeIndex, trgt: pd.Series,
                  pt_sl: tuple[float, float], max_hold: pd.Timedelta,
-                 side: pd.Series | None = None, min_ret: float = 1e-4) -> pd.DataFrame:
+                 side: pd.Series | None = None, min_ret: float = 1e-4,
+                 series_ended: bool = False) -> pd.DataFrame:
     """Triple-barrier outcome per event, expressed as the LONG return.
 
     Returns DataFrame[ret, t1, trgt, touch] indexed by t0. With symmetric
@@ -31,6 +32,12 @@ def label_events(close: pd.Series, t_events: pd.DatetimeIndex, trgt: pd.Series,
     if len(t_events) == 0:
         return pd.DataFrame(columns=["ret", "t1", "trgt", "touch"])
     t1v = add_vertical_barrier(t_events, close, max_hold)
+    if series_ended:
+        # The stock stopped trading before the end of the data (a delisting),
+        # so an expiry past its last bar is a real exit at the last close,
+        # not an unknowable outcome (amendment B3).
+        t1v = t1v.fillna(close.index[-1])
+        t1v[t1v <= t1v.index] = pd.NaT          # entered on the last bar: no trade
     use_side = side if (side is not None and pt_sl[0] != pt_sl[1]) else None
     ev = get_events(close, t_events, pt_sl=pt_sl, trgt=trgt, min_ret=min_ret,
                     t1=t1v, side=use_side)

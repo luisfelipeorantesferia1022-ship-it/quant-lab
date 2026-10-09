@@ -244,12 +244,13 @@ def build(panel: Panel, sectors_known: pd.Series, spy: pd.Series, p: dict, store
 
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser()
-    ap.add_argument("variant", choices=["H2.a", "H2.b", "H2.c"])
+    ap.add_argument("variant", choices=["H2.a", "H2.b", "H2.c", "H2.a.S", "H2.b.S", "H2.c.S"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--holdout", action="store_true")
     a = ap.parse_args(argv)
     p = registered_params(a.variant)
-    ctx = make_context("holdout" if a.holdout else "research", a.dry_run)
+    ctx = make_context("holdout" if a.holdout else "research", a.dry_run,
+                       data=p.get("data", "yahoo"))
     print(f"{a.variant}: forming pairs and trading them ...")
     panel = load_stock_panel(ctx.store, 5, 20_000_000)
     spy = ctx.store.load("SPY")["Close"].reindex(panel.close.index)

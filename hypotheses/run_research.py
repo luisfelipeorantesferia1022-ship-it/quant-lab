@@ -27,6 +27,7 @@ from quantsys.research import TrialLedger                      # noqa: E402
 
 ORDER = ["H1.a", "H1.b", "H1.c", "H4.a", "H4.b", "H3.a", "H3.b", "H3.c",
          "H2.a", "H2.b", "H2.c"]
+B3 = ["H1.a.S", "H1.b.S", "H1.c.S", "H4.a.S", "H4.b.S", "H2.a.S", "H2.b.S", "H2.c.S"]
 MODULES = {"H1": "h1_oversold", "H2": "h2_pairs", "H3": "h3_etf_ml", "H4": "h4_reversal"}
 
 
@@ -53,11 +54,12 @@ def main() -> None:
     ap.add_argument("variants", nargs="*")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--summary", action="store_true")
+    ap.add_argument("--b3", action="store_true", help="the 8 Sharadar re-runs (amendment B3)")
     a = ap.parse_args()
     if a.summary:
         print(summary(TrialLedger()))
         return
-    todo = a.variants or ORDER
+    todo = a.variants or (B3 if a.b3 else ORDER)
     for v in todo:
         mod = importlib.import_module(MODULES[v.split(".")[0]])
         print(f"\n{'#' * 78}\n# {v}\n{'#' * 78}")

@@ -78,8 +78,9 @@ def build(panel: Panel, spy: pd.Series, p: dict, store) -> object:
             continue
         side = pd.Series(s.loc[sig_day].to_numpy(dtype=float), index=t0)
         vol = ewma_volatility(c, span=p["vol_span"], horizon=pd.Timedelta(days=p["vol_horizon_days"]))
+        ended = p.get("data") == "sharadar" and c.index[-1] < close.index[-1]
         lab = label_events(c, t0, vol, tuple(p["pt_sl"]), pd.Timedelta(days=p["max_hold_days"]),
-                           side=side)
+                           side=side, series_ended=ended)
         if lab.empty:
             continue
         sd = pd.Series(sig_day, index=t0).reindex(lab.index)
@@ -97,12 +98,13 @@ def build(panel: Panel, spy: pd.Series, p: dict, store) -> object:
 
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser()
-    ap.add_argument("variant", choices=["H1.a", "H1.b", "H1.c"])
+    ap.add_argument("variant", choices=["H1.a", "H1.b", "H1.c", "H1.a.S", "H1.b.S", "H1.c.S"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--holdout", action="store_true")
     a = ap.parse_args(argv)
     p = registered_params(a.variant)
-    ctx = make_context("holdout" if a.holdout else "research", a.dry_run)
+    ctx = make_context("holdout" if a.holdout else "research", a.dry_run,
+                       data=p.get("data", "yahoo"))
     print(f"{a.variant}: building events ...")
     panel = load_stock_panel(ctx.store, p["min_price"], p["min_dollar_vol_20d"])
     spy = ctx.store.load("SPY")["Close"]

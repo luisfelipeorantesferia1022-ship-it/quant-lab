@@ -69,12 +69,13 @@ def build(panel: Panel, p: dict, store):
 
 def main(argv=None) -> dict:
     ap = argparse.ArgumentParser()
-    ap.add_argument("variant", choices=["H4.a", "H4.b"])
+    ap.add_argument("variant", choices=["H4.a", "H4.b", "H4.a.S", "H4.b.S"])
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--holdout", action="store_true")
     a = ap.parse_args(argv)
     p = registered_params(a.variant)
-    ctx = make_context("holdout" if a.holdout else "research", a.dry_run)
+    ctx = make_context("holdout" if a.holdout else "research", a.dry_run,
+                       data=p.get("data", "yahoo"))
     print(f"{a.variant}: building events ...")
     panel = load_stock_panel(ctx.store, p["min_price"], p["min_dollar_vol_20d"])
     ev = build(panel, p, ctx.store)

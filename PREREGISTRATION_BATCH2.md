@@ -8,6 +8,8 @@ were at or below zero after hedging; ETF trend (H7) lowered volatility and
 drawdowns but gave up return against buy-and-hold; sector rotation (H9) was
 negative. No hypothesis reaches the holdout, which remains unseen. Per the
 section "What a pass means here", the program closes: no batch 3.
+Amendment B3 then re-ran batch 1's stock hypotheses on this data (rows 32
+to 39): all 8 failed as well.
 
 **Registered 2026-10-06, before any Sharadar data was purchased or downloaded.**
 Machine-readable specs: `config/preregistration.json` (H5 to H9). The trial
@@ -215,3 +217,16 @@ needed, logged as its own row, and the worse verdict stands.
 *What follows.* If any variant passes both, the best by DSR goes to the
 holdout under batch 1 rule 3 (one look), then paper trading. If none passes,
 the batch 1 closure is confirmed by measurement and the program stays closed.
+
+*B3 result, 2026-10-09 (ledger rows 32 to 39): all 8 FAIL.* Hedged mean per
+trade before costs, free data then Sharadar: H1.a +0.110% then +0.064%;
+H1.c -0.041% then -0.117%; H2.a +0.074% then -0.311%; H2.c -0.014% then
+-0.162%; H4.a +0.084% then +0.095%; H4.b +0.050% then +0.066%. The A3 argument
+held for the oversold bounce and pairs, which got worse once delisted names
+were included. It did not hold for weekly reversal, which got slightly better,
+but its best case (+0.095%, t 2.09 before costs) is still well below the
+0.17% round-trip cost, so net results stay negative. The only positive net
+mean was H1.b.S (+0.023%, t 1.14, 664 trades), far from the gate. No variant
+passed under the last-close exit, so the -30% delisting sensitivity was not
+needed. The batch 1 closure is now measured, not argued; the program stays
+closed and the holdout remains unseen.
