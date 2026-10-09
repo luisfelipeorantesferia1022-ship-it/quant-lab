@@ -322,3 +322,24 @@ did not say what to do with such days. Rule, fixed now:
 
 This is a data rule decided before any data was read; no definition,
 parameter or threshold of H10 changes, so it is not a trial.
+
+Implementation note: Databento flags UTC calendar dates, while a CME trading
+day starts the evening before (22:00 or 23:00 UTC). A trading day is treated
+as flagged if either UTC date it overlaps is flagged; then it and the next
+trading day are excluded. Result: 44 of 3,492 research-window sessions
+(1.26%).
+
+**I-A2, 2026-10-09: vendor gap on 2014-12-31.** Found by the acceptance check,
+which computes coverage, hygiene, ETF agreement and roll counts and nothing
+about the strategy. The check passed (I1 coverage 99.97% for both
+instruments, I2 clean, I3 correlation 0.993 for ES with SPY and 0.997 for NQ
+with QQQ, I4 four rolls every year). One session, 2014-12-31, has no bars at
+all for ES or NQ although Databento labels the date "available". The day
+after it would otherwise take its previous-day high and low from 2014-12-30.
+Rule: any full session with no RTH bars in either instrument is a vendor gap,
+and it and the next session are excluded exactly like I-A1 days. I1 is
+computed before this exclusion, so the gap still counts against coverage.
+Total excluded: 46 research sessions (1.32%). Not a trial: no definition,
+parameter or threshold changes. Also noted and kept: four March 2020
+sessions miss about 14 RTH minutes each; these are the market-wide circuit
+breaker halts, not data errors.
