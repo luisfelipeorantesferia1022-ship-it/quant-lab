@@ -137,3 +137,28 @@ What this implies, stated before any result: with about 31 trials and 227
 months, SR0 is about 0.14 a month (0.48 a year), so passing needs a hedged
 portfolio Sharpe of roughly 0.85 a year or more over 2006 to 2024. That bar is
 high, and it is high because batch 1 already spent 24 trials.
+
+**B2, 2026-10-09: D6 failed; ETF tests must pass on both ETF sources.** Written
+after the data check ran on the purchased data and before any batch 2 test.
+Result: D1 99.995%, D2 all 326 delisted members present (Lehman and Washington
+Mutual to $0.08 and $0.06), D3 median correlation with Yahoo 0.99998 over 607
+stocks, D4 clean, D5 499 to 507 members every day, F1 99.4%. D6 failed: the
+lowest ETF correlations were XLV 0.984 and XLP 0.985 (threshold 0.999).
+
+Diagnosis: the two vendors disagree by more than 1% on about 0.3% of days for
+some sector SPDRs, bunched in September to November 2008, plus a handful of
+other days (for example a Sharadar spike-and-reversal on XLV, 2014-08-08/11).
+Adjudicated against a third source, the median same-day return of the S&P 500
+stocks in that sector from Sharadar's stock table (which passed D3): on 109
+disagreement days Yahoo was closer 59 times and Sharadar 50 times. Neither
+ETF feed is reliably right on those days; this is vendor noise, not a
+plumbing error (SPY matches at 1.0000).
+
+Response, chosen so that nothing gets easier:
+* No threshold is changed and D6 stays recorded as FAILED.
+* D6 concerns ETF prices only. No stock hypothesis (H5, H6, H8) uses ETF
+  prices; they need D1 to D5 and F1, all of which passed.
+* The ETF hypotheses (H7, H9) are now run on BOTH the Yahoo and the Sharadar
+  ETF series and must pass on both, the same way stock hypotheses must pass
+  under both delisting policies. One ledger row per variant, scored on the
+  worse of the two.

@@ -228,7 +228,15 @@ def etf_close(store, names):
     return pd.DataFrame({t: d["Close"] for t, d in ohlcv.items()}).sort_index()
 
 
-def run_h7(ctx: Context, variant: str, p: dict, etf_store: PriceStore) -> dict:
+def run_h7(ctx: Context, variant: str, p: dict, etf_stores: dict) -> dict:
+    evs, books = {}, {}
+    for src, st in etf_stores.items():
+        print(f"   ETF source: {src}")
+        evs[src], books[src] = h7_events(p, st)
+    return score_policies(ctx, "H7", variant, p, evs, book=books)
+
+
+def h7_events(p: dict, etf_store: PriceStore):
     close = etf_close(etf_store, ETF25)
     sched = schedule(close.index)
     sched = sched[[in_scope(e, etf_store) for e in sched["entry"]]]
@@ -274,7 +282,7 @@ def run_h7(ctx: Context, variant: str, p: dict, etf_store: PriceStore) -> dict:
           f"{sum(len(v) for v in status.values())} ETF-months")
     trend_diagnostics(sched, status, sizes, close)
     book = {pd.Timestamp(sched.loc[k, "entry"]).normalize(): len(v) for k, v in status.items() if v}
-    return score_policies(ctx, "H7", variant, p, {"n/a": ev}, book=book)
+    return ev, book
 
 
 def trend_diagnostics(sched, status, sizes, close):
@@ -302,7 +310,15 @@ def trend_diagnostics(sched, status, sizes, close):
         print(f"   [diagnostic] {name:9} ann {a:+.2%}  vol {v:.2%}  Sharpe {s:.2f}  max DD {dd:.1%}")
 
 
-def run_h9(ctx: Context, variant: str, p: dict, etf_store: PriceStore) -> dict:
+def run_h9(ctx: Context, variant: str, p: dict, etf_stores: dict) -> dict:
+    evs = {}
+    for src, st in etf_stores.items():
+        evs[src] = h9_events(p, st)
+        print(f"   ETF source {src}: {len(evs[src])} sector-months")
+    return score_policies(ctx, "H9", variant, p, evs)
+
+
+def h9_events(p: dict, etf_store: PriceStore):
     close = etf_close(etf_store, SECTORS)
     sched = schedule(close.index)
     sched = sched[[in_scope(e, etf_store) for e in sched["entry"]]]
@@ -314,9 +330,7 @@ def run_h9(ctx: Context, variant: str, p: dict, etf_store: PriceStore) -> dict:
             continue
         esets[k] = list(s.index)
         picks[k] = pd.Series(1.0, index=s.sort_values(ascending=False).index[: p["top_n"]])
-    ev = events_from_picks(sched, picks, close, esets, "last_price", set(), "etf", hedge=True)
-    print(f"   {len(ev)} sector-months over {len(picks)} months")
-    return score_policies(ctx, "H9", variant, p, {"n/a": ev})
+    return events_from_picks(sched, picks, close, esets, "last_price", set(), "etf", hedge=True)
 
 
 # --------------------------------------------------------------------------- #
@@ -390,7 +404,8 @@ def score_policies(ctx: Context, hyp: str, variant: str, p: dict, evs: dict,
             test = ev.slice(t0 >= hs)
             results[pol] = exp.run_holdout(train, test, None)
         else:
-            results[pol] = apply_b1(exp.run(ev, None), ev, book, n_trials, min_dsr)
+            bk = book.get(pol) if isinstance(book, dict) and pol in book else book
+            results[pol] = apply_b1(exp.run(ev, None), ev, bk, n_trials, min_dsr)
             pf = results[pol]["portfolio"]
             print(f"   portfolio ({pol}): {pf['periods']} months, mean {pf['mean_monthly']:+.3%}/mo, "
                   f"Sharpe {pf['sr_annual']:.2f}/yr, hurdle SR0 {pf['sr0'] * np.sqrt(12):.2f}/yr "
@@ -411,7 +426,7 @@ def score_policies(ctx: Context, hyp: str, variant: str, p: dict, evs: dict,
     for pol, r in results.items():
         print(report(r, f"{variant}{tag}  delisting policy: {pol}"))
     print(f"\n   {variant}: {'PASS' if all_pass else 'FAIL'} "
-          f"(scored on the worse policy, {worse_pol})")
+          f"(must pass under every case: {', '.join(results)}; scored on the worse, {worse_pol})")
     return res
 
 
@@ -455,23 +470,22 @@ def synthetic_sharadar(d: Path, seed: int = 0, momentum: float = 0.0) -> None:
 def contexts(phase: str, dry_run: bool, momentum: float = 0.0):
     """(stock context, ETF store)."""
     if not dry_run:
-        from data_check import require_pass
         return (Context(PriceStore(phase, data_dir=SHARADAR), TrialLedger(), False, phase),
-                PriceStore(phase))
+                {"yahoo": PriceStore(phase), "sharadar_sfp": PriceStore(phase, data_dir=SHARADAR)})
     d = Path(tempfile.gettempdir()) / f"quant_dry_b2_{int(momentum * 1e5)}"
     if not (d / "meta" / "sf1_art.csv").exists():
         synthetic_sharadar(d, momentum=momentum)
     prereg = d / "prereg.json"
     prereg.write_text((ROOT / "config" / "preregistration.json").read_text())
     st = PriceStore(phase, data_dir=d)
-    return Context(st, TrialLedger(d / "trials.jsonl", prereg), True, phase), st
+    return Context(st, TrialLedger(d / "trials.jsonl", prereg), True, phase), {"synthetic": st}
 
 
 def run_variant(variant: str, phase: str = "research", dry_run: bool = False,
                 momentum: float = 0.0) -> dict:
     p = registered_params(variant)
     hyp = variant.split(".")[0]
-    ctx, etf_store = contexts(phase, dry_run, momentum)
+    ctx, etf_stores = contexts(phase, dry_run, momentum)
     print(f"\n{'#' * 78}\n# {variant}{'  [DRY RUN]' if dry_run else ''}\n{'#' * 78}")
     if hyp in ("H5", "H6", "H8"):
         if not dry_run:
@@ -479,9 +493,9 @@ def run_variant(variant: str, phase: str = "research", dry_run: bool = False,
             require_pass(SHARADAR)
         return run_stock(ctx, variant, p)
     if hyp == "H7":
-        return run_h7(ctx, variant, p, etf_store)
+        return run_h7(ctx, variant, p, etf_stores)
     if hyp == "H9":
-        return run_h9(ctx, variant, p, etf_store)
+        return run_h9(ctx, variant, p, etf_stores)
     raise SystemExit(f"{variant} is not a batch 2 variant")
 
 

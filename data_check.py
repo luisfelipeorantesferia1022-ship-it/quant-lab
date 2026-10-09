@@ -145,6 +145,14 @@ def check(sh_dir: Path = SHARADAR, yh_dir: Path = YAHOO, write: bool = True) -> 
     res["F1_fundamentals"] = {"value": f1, "threshold": 0.90, "pass": f1 >= 0.90}
 
     res["PASS"] = all(v["pass"] for k, v in res.items() if isinstance(v, dict))
+    # Amendment B2: D6 concerns ETF prices only, which no stock hypothesis uses.
+    # Stock tests need D1-D5 and F1; ETF tests (H7, H9) must instead pass on BOTH
+    # the Yahoo and the Sharadar ETF series, so a D6 failure cannot flatter them.
+    res["PASS_STOCKS"] = all(res[k]["pass"] for k in
+                             ("D1_coverage", "D2_failures_present", "D3_yahoo_agreement",
+                              "D4_hygiene", "D5_membership", "F1_fundamentals"))
+    res["ETF_RULE"] = ("D6 passed" if res["D6_etfs"]["pass"] else
+                       "D6 failed: ETF hypotheses must pass on both ETF sources (B2)")
     res["fingerprint"] = sh.fingerprint()
     res["at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     if write:
@@ -161,9 +169,9 @@ def require_pass(sh_dir: Path = SHARADAR) -> None:
     fp = PriceStore("holdout", data_dir=sh_dir).fingerprint()
     if r.get("fingerprint") != fp:
         raise SystemExit("Data on disk changed since the data check. Run: py data_check.py")
-    if not r.get("PASS"):
-        raise SystemExit("Data check FAILED; batch 2 stock tests are blocked. See "
-                         f"{RESULT.relative_to(ROOT)}")
+    if not r.get("PASS_STOCKS", r.get("PASS")):
+        raise SystemExit("Data check FAILED for stock data; batch 2 stock tests are blocked. "
+                         f"See {RESULT.relative_to(ROOT)}")
 
 
 def main() -> None:
@@ -174,6 +182,8 @@ def main() -> None:
             brief = {kk: vv for kk, vv in v.items() if kk not in ("corr", "pass")}
             print(f"  [{mark}] {k}: {brief}")
     print(f"\nDATA CHECK: {'PASS' if r['PASS'] else 'FAIL'}  (written to {RESULT.relative_to(ROOT)})")
+    print(f"   stock data (D1-D5, F1): {'PASS' if r['PASS_STOCKS'] else 'FAIL'}")
+    print(f"   ETF data: {r['ETF_RULE']}")
 
 
 if __name__ == "__main__":
