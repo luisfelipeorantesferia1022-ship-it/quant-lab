@@ -8,3 +8,5 @@ data/processed/
 # Sharadar is licensed for personal use only: never commit or publish it
 data/sharadar/
 # NOT ignored on purpose: research_log/ (the trial ledger is the audit trail)
+# Databento intraday futures data: vendor licence, never commit or publish it
+data/intraday/
