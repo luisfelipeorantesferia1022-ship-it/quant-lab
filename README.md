@@ -1,125 +1,74 @@
-# quantsys — Capacity-Constrained Quantitative Trading Engine
+# Quant lab
 
-An institutional-grade research and trading laboratory built on Marcos
-López de Prado's *Advances in Financial Machine Learning*. No latency
-arms race: the edge is rigorous feature engineering, leak-proof
-validation, and meta-labeled position sizing on multi-hour/multi-day
-horizons.
+A research lab for testing trading ideas on US stocks, ETFs and index futures. It is built so that an idea only passes if it beats a benchmark after trading costs, and after paying for the number of ideas that were tried.
 
-**Status: all five modules implemented and verified end-to-end** on
-synthetic (alpha-free, GARCH-driven) tick data — see the test verdicts
-below.
+Ten hypotheses (20 pre-registered variants) went through it in October 2026. None passed, and the locked holdout was never opened. The tooling and the record of how each idea failed are what this repo is for.
 
-## Directory structure
+## Results
 
-```
-quant/
-├── pyproject.toml              # numpy, pandas, statsmodels, arch, sklearn, xgboost, scipy
-├── config/                     # instrument specs, barrier params, API keys (never committed)
-├── data/
-│   ├── raw/                    # vendor tick/MBO dumps (Databento / Polygon.io)
-│   └── processed/              # bars, features, labels (parquet)
-├── notebooks/                  # research only — nothing in here ships
-├── src/quantsys/
-│   ├── data/                   # MODULE 1a ✅
-│   │   ├── bars.py             #   tick/volume/dollar/dynamic-dollar bars (vectorized)
-│   │   └── synthetic.py        #   GARCH+jumps tick generator (martingale: leakage canary)
-│   ├── features/               # MODULE 1b ✅
-│   │   └── fracdiff.py         #   FFD fractional differentiation + minimal-d* search
-│   ├── labeling/               # MODULE 2 ✅
-│   │   ├── volatility.py       #   point-in-time EWMA + expanding-refit GARCH(1,1)
-│   │   ├── filters.py          #   symmetric CUSUM event filter (vol-adaptive)
-│   │   └── triple_barrier.py   #   triple-barrier labels, directional + meta modes
-│   ├── models/                 # MODULE 2b ✅
-│   │   └── alpha_engine.py     #   XGBoost primary + calibrated RF meta-model;
-│   │                           #   inner purged K-fold for honest meta-labels
-│   ├── sizing/                 # MODULE 3 ✅ (single-asset; portfolio layer pending)
-│   │   └── kelly.py            #   fractional Kelly with conviction veto and cap
-│   ├── statarb/                # MODULE 4 ✅
-│   │   ├── johansen.py         #   VECM rank test + pair scanner (w/ spread half-life)
-│   │   ├── ou_process.py       #   closed-form exact-discretization OU MLE
-│   │   └── kalman_beta.py      #   recursive [beta, alpha] filter, innovation z-score
-│   └── backtest/               # MODULE 5 ✅
-│       └── module_5_validation.py  # CPCV (purge+embargo), PSR / DSR
-└── tests/
-    └── test_smoke.py           # end-to-end integration suite (all passing)
-```
+| | Idea | Data | Verdict |
+|---|---|---|---|
+| H1 | Oversold bounce: RSI entries filtered by SPY's trend | S&P 500, point-in-time, daily | FAIL |
+| H2 | Same-sector pairs: Johansen test, Kalman hedge ratio, OU half-life | S&P 500, daily | FAIL |
+| H3 | ETF direction with the full ML engine (triple barrier, meta-labels, CPCV) | 25 liquid ETFs, daily | FAIL |
+| H4 | Weekly reversal: buy last week's losers, short its winners | S&P 500, daily | FAIL |
+| H5 | 12-1 momentum | S&P 500, survivorship-free | FAIL |
+| H6 | Low volatility, beta-hedged | S&P 500, survivorship-free | FAIL (closest: t = +2.41, deflated Sharpe 0.64 against a 0.95 bar) |
+| H7 | ETF trend following vs buy and hold | 25 ETFs | FAIL |
+| H8 | Quality (gross profitability) | S&P 500 fundamentals | FAIL |
+| H9 | Sector rotation | Sector SPDRs | FAIL |
+| H10 | A popular "smart money concepts" intraday setup | ES and NQ futures, 1-minute | FAIL (no signal even before costs) |
 
-## Pipeline flow
+Every run is in `research_log/trials.jsonl` (41 scored runs, including logged re-runs) and summarised in `research_log/summary.md`.
+
+**The gate**, the same for every idea: at least 100 traded events, an effective sample size of 30, a clustered t-stat of 2 or more, a deflated Sharpe ratio of 0.95 or more, and no single ticker carrying more than 25% of the result. Passing ideas would then have had one look at the holdout (probabilistic Sharpe 0.9 or more) before any paper trading.
+
+## How it works
+
+**Pre-registration.** Each batch of hypotheses has its rules, parameters, data, costs and pass bar written down and committed before any of its data was downloaded (`PREREGISTRATION.md`, `PREREGISTRATION_BATCH2.md`, `PREREGISTRATION_ICT.md`, machine-readable copy in `config/preregistration.json`). Changes after the fact are logged as numbered amendments at the bottom of each file.
+
+**Point-in-time data and a locked holdout.** Stock universes use index membership as of each date, not today's list. Data from January 2025 to September 2026 is the holdout, and the data store refuses to read it during research.
+
+**One scoring rule.** Each trade is scored as position times (stock return minus the equal-weight basket return), minus round-trip costs. A zero-cost version is reported next to every net result, which separates "no signal" from "a signal too small to pay for".
+
+**A trial ledger that counts everything.** Every scored run is appended to a hash-chained ledger. The deflated Sharpe ratio reads its trial count from there, so re-running a variant raises the bar for every later result, and the ledger refuses to score a variant whose parameters differ from the pre-registration.
+
+**The engine** (`src/quantsys`) follows Marcos López de Prado's *Advances in Financial Machine Learning*: dollar bars, fractional differentiation, CUSUM event filters, triple-barrier labels, an XGBoost primary model with a calibrated meta-model, fractional Kelly sizing, Johansen/Kalman/OU estimators for pairs, and combinatorial purged cross-validation with probabilistic and deflated Sharpe ratios. It was checked first on synthetic data with no edge in it, where it correctly certified nothing (deflated Sharpe 0.000). Design notes are in `docs/ENGINE.md`.
+
+## What I took from it
+
+- Reporting the zero-cost result next to the net one made it obvious which ideas had nothing to find and which were simply too expensive to trade.
+- Moving from free daily data to survivorship-free data changed results enough to matter, so data quality has to be settled before any test.
+- A pre-registration only holds if the tooling enforces it. The ledger and the holdout lock did more than good intentions would have.
+
+## Layout
 
 ```
-ticks ─▶ dollar bars ─▶ FFD features ─┐
-              │                       ├─▶ PRIMARY model (direction ±1)
-              ├─▶ EWMA/GARCH vol ─┐   │            │
-              └─▶ CUSUM events ───┴─▶ triple barrier ─▶ meta-labels {0,1}
-                                                              │
-                                        META model ─▶ P(signal correct)
-                                                              │
-                                     fractional Kelly (veto/cap) ─▶ position
-
-statarb branch:  universe ─▶ Johansen scan (admission) ─▶ Kalman β (live hedge)
-                 ─▶ innovation z + OU half-life ─▶ spread = synthetic instrument
-                 ─▶ enters the SAME barrier/meta/Kelly pipeline above
-
-everything ─▶ CPCV (purged + embargoed, C(N,k) splits, k·C(N,k)/N paths)
-          ─▶ per-path Sharpe distribution ─▶ PSR ─▶ DSR (selection-bias bill)
+PREREGISTRATION*.md       the three pre-registered batches, their amendments and results
+config/                   research settings and the machine-readable pre-registration
+hypotheses/               one script per hypothesis, plus run_research.py
+research_log/             the trial ledger, run logs and the results summary
+src/quantsys/             the engine (data, features, labeling, models, sizing, statarb, backtest, research)
+tests/                    smoke, research-layer and uniqueness tests
+fetch_data.py             downloads the free daily data (Yahoo, dated S&P 500 lists)
+ingest_sharadar.py        loads Sharadar bulk files (licensed, not included)
+fetch_intraday.py         downloads Databento futures minute bars (licensed, not included)
+data_check*.py            data acceptance checks that must pass before a batch runs
+tier1_screener.py, bridge_*.py, walkthrough.py, screen_diagnostics.py
+                          early exploratory scripts from before the pre-registered program
 ```
 
-## Quick start
+## Running it
 
-```powershell
-py -m pip install -e .
-py tests\test_smoke.py        # full end-to-end verification
+```
+pip install -e ".[fetch,dev]"
+python tests/test_smoke.py                     # end-to-end check on synthetic data
+python hypotheses/run_research.py --dry-run    # every variant on synthetic data
+python hypotheses/run_research.py --summary    # print the ledger table
 ```
 
-```python
-# Alpha engine (Modules 1, 2, 2b, 3) — see tests/test_smoke.py for full wiring
-engine = AlphaEngine(random_state=0).fit(X_train, ret_train, t1_train)
-out = engine.predict(X_test)          # side, p_meta, Kelly size, position
+Real runs need data in `data/`, which is not in this repo. Yahoo data can be re-created with `fetch_data.py`. Sharadar and Databento data are licensed and are not redistributed; the trade logs in `research_log/` hold only trade timings and results in R, not prices.
 
-# Statarb (Module 4)
-scan = scan_cointegrated_pairs(log_prices)          # Johansen admission
-kf   = KalmanHedgeRatio(delta=1e-4, r=1e-4)
-sig  = kf.filter(log_x, log_y)                      # live beta + innovation z
-ou   = fit_ou_mle(sig["innovation"])                # half-life for horizons
-```
+Built with Python, pandas, NumPy, SciPy, statsmodels, arch, scikit-learn and XGBoost, using Claude Code for implementation.
 
-## Verified properties (what the test suite proves)
-
-1. **No leakage**: every CPCV split is brute-force checked — zero
-   train/test label-interval overlaps, zero embargo violations.
-2. **Honest meta-labeling**: the meta-model only ever sees the primary's
-   out-of-sample behavior (inner purged K-fold inside every training fold).
-3. **The canary sings**: on martingale data the full dual-model engine
-   yields DSR = 0.000 — the harness cannot be fooled into certifying
-   skill that is not there (naive PSR of the best path reads 0.85!).
-4. **Statarb estimators recover ground truth**: OU MLE within tolerance
-   of known parameters, Johansen admits the true pair (hedge 0.670 vs
-   true 0.667) and rejects impostors, Kalman tracks a drifting beta with
-   corr ≈ 1.00 and no lookback window.
-
-## Non-negotiable leakage rules
-
-1. **d\*** is fit on training data only, then frozen.
-2. Volatility estimates are strictly point-in-time (GARCH refits on
-   expanding windows; forecasts only, never fitted values read backward).
-3. Bars are stamped with their **close** time; labels with their
-   **barrier-touch** time; the `(t0, t1)` interval of every label feeds
-   purging/embargo directly.
-4. Events whose vertical barrier falls past end-of-data are **dropped**,
-   not clamped.
-5. Every backtest reports **DSR with the true trial count**, not the
-   Sharpe of the best path.
-
-## Roadmap (post-trial, with real data)
-
-* Swap `generate_ticks` → `from_databento_trades` / `from_polygon_trades`
-  (drop-in: contracts already match).
-* Portfolio layer: convex risk parity / Black-Litterman across sleeves.
-* Sample-weighting by label uniqueness (AFML Ch. 4) in both models.
-* Execution/risk/compliance layers live OUTSIDE this repo by design.
-
-## Disclaimer
-
-Research software. Nothing here is investment advice; live deployment
-requires execution, risk, and compliance layers outside this repo's scope.
+Research software, not investment advice.

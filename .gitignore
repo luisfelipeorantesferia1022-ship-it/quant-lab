@@ -10,3 +10,7 @@ data/sharadar/
 # NOT ignored on purpose: research_log/ (the trial ledger is the audit trail)
 # Databento intraday futures data: vendor licence, never commit or publish it
 data/intraday/
+
+# keep all local data and tool folders out of the repo
+data/
+.claude/
